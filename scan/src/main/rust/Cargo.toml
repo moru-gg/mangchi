@@ -1,0 +1,27 @@
+[package]
+name = "scan"
+description = "Finds the texts in mods' code and draws the words in pictures, for the mod"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.22"
+moru-core = { git = "https://github.com/moru-gg/moru-app", rev = "4ce1ca54d74a4ddabe1a7735ec15d722af260d9e", default-features = false, features = ["code-text"] }
+moru-recipe = { git = "https://github.com/moru-gg/moru-app", rev = "4ce1ca54d74a4ddabe1a7735ec15d722af260d9e", default-features = false }
+rayon = "1"
+serde_json = "1"
+
+[workspace]
+
+# jar에 6개 플랫폼의 라이브러리가 들어가므로 크기 우선. opt-level 3은 20% 더 크고 속도는 같음
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

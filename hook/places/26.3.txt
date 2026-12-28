@@ -1,0 +1,15 @@
+like 26.2
+
+# It counts its keys by their place, as SDL does, and no longer as GLFW did.
+sdl-keys            com/mojang/blaze3d/platform/InputConstants
+key-event.scan      -
+# asks the system to let somebody write
+text-input          com/mojang/blaze3d/platform/TextInputManager
+text-input.start    startTextInput(Ljava/lang/Object;)V
+
+font-picture.room   tree:Lnet/minecraft/client/renderer/texture/DynamicAtlasTree;
+
+# The advancements are read by a codec, and the lines of a sign are a list.
+advancements        -
+advancements.read   -
+sign-text.new       <init>(Ljava/util/List;Ljava/util/List;Lnet/minecraft/world/item/DyeColor;Z)V

@@ -1,0 +1,231 @@
+# Forge runs this one with the classes named by MCP and their members by its own numbers, and so are they here. Next to
+# the numbers stands what MCP calls them. Most of the game works another way than from 1.13 on, and what does has a name of
+# its own that is in no other version.
+
+# language
+options             net/minecraft/client/settings/GameSettings
+options.load        func_74300_a()V
+options.language    field_74363_ab:Ljava/lang/String;
+# LanguageManager, Language, Locale and LanguageMap
+old-languages       net/minecraft/client/resources/LanguageManager
+old-languages.read  func_110549_a(Lnet/minecraft/client/resources/IResourceManager;)V
+old-languages.set   func_135045_a(Lnet/minecraft/client/resources/Language;)V
+old-language        net/minecraft/client/resources/Language
+old-language.code   func_135034_a()Ljava/lang/String;
+rows                net/minecraft/client/resources/Locale
+rows.read           func_135022_a(Lnet/minecraft/client/resources/IResourceManager;Ljava/util/List;)V
+rows.all            field_135032_a:Ljava/util/Map;
+# translateKeyPrivate
+rows.one            func_135026_c(Ljava/lang/String;)Ljava/lang/String;
+rows.unicode        field_135029_d:Z
+server-rows         net/minecraft/util/text/translation/LanguageMap
+server-rows.set     func_135063_a(Ljava/util/Map;)V
+server-rows.all     field_74816_c:Ljava/util/Map;
+server-rows.only    field_74817_a:Lnet/minecraft/util/text/translation/LanguageMap;
+server-rows.time    field_150511_e:J
+# tryTranslateKey
+server-rows.one     func_135064_c(Ljava/lang/String;)Ljava/lang/String;
+old-font            net/minecraft/client/gui/FontRenderer
+old-font.unicode    func_78264_a(Z)V
+
+# the game itself, and its files
+game                net/minecraft/client/Minecraft
+game.screen         field_71462_r:Lnet/minecraft/client/gui/GuiScreen;
+game.font           field_71466_p:Lnet/minecraft/client/gui/FontRenderer;
+# isUnicode, addScheduledTask, defaultResourcePacks
+game.unicode        func_152349_b()Z
+game.connection     func_147114_u()Lnet/minecraft/client/network/NetHandlerPlayClient;
+connection          net/minecraft/client/network/NetHandlerPlayClient
+connection.players  func_175106_d()Ljava/util/Collection;
+player-info         net/minecraft/client/network/NetworkPlayerInfo
+player-info.profile func_178845_a()Lcom/mojang/authlib/GameProfile;
+game.later          func_152344_a(Ljava/lang/Runnable;)Lcom/google/common/util/concurrent/ListenableFuture;
+game.packs          field_110449_ao:Ljava/util/List;
+old-packs           net/minecraft/client/resources/SimpleReloadableResourceManager
+old-packs.reload    func_110541_a(Ljava/util/List;)V
+old-pack            net/minecraft/client/resources/IResourcePack
+old-pack.namespaces func_110587_b()Ljava/util/Set;
+
+# texts
+old-item            net/minecraft/item/ItemStack
+old-item.lines      func_82840_a(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/client/util/ITooltipFlag;)Ljava/util/List;
+old-item.name       func_82833_r()Ljava/lang/String;
+
+# screens and keys
+old-screen          net/minecraft/client/gui/GuiScreen
+screens             net/minecraftforge/client/ForgeHooksClient
+screens.draw        drawScreen
+old-tooltips        net/minecraftforge/fml/client/config/GuiUtils
+layout              net/minecraft/client/gui/GuiScreen
+layout.init         func_73866_w_()V
+old-toasts          net/minecraft/client/gui/toasts/GuiToast
+old-toasts.draw     func_191783_a(Lnet/minecraft/client/gui/ScaledResolution;)V
+title               net/minecraft/client/gui/GuiMainMenu
+pause               net/minecraft/client/gui/GuiIngameMenu
+keys-screen         net/minecraft/client/gui/GuiControls
+keys-screen.waiting field_146491_f:Lnet/minecraft/client/settings/KeyBinding;
+options.keys        field_74324_K:[Lnet/minecraft/client/settings/KeyBinding;
+options.set-key     func_151440_a(Lnet/minecraft/client/settings/KeyBinding;I)V
+key                 net/minecraft/client/settings/KeyBinding
+key.now             field_74512_d:I
+key.set             func_151462_b(I)V
+key.reset           func_74508_b()V
+key.name            func_151464_g()Ljava/lang/String;
+# these three are Forge's
+key.matches         isActiveAndMatches(I)Z
+key.same            conflicts(Lnet/minecraft/client/settings/KeyBinding;)Z
+key.says            getDisplayName()Ljava/lang/String;
+
+# text: whatever is drawn is a string, which the game cuts and joins itself
+font                net/minecraft/client/gui/FontRenderer
+old-font.cut        func_78262_a(Ljava/lang/String;IZ)Ljava/lang/String;
+edit-box            net/minecraft/client/gui/GuiTextField
+edit-box.set        func_146180_a(Ljava/lang/String;)V
+component-base      net/minecraft/util/text/TextComponentBase
+old-chat            net/minecraft/client/gui/GuiUtilRenderComponents
+old-chat.says       func_150261_e()Ljava/lang/String;
+old-maker-1         net/minecraft/util/text/TextComponentTranslation
+old-maker-2         net/minecraft/client/resources/Locale
+old-maker-3         net/minecraft/util/text/translation/LanguageMap
+old-maker-4         net/minecraft/item/ItemStack
+old-maker-5         net/minecraft/client/gui/GuiScreen
+old-maker-6         net/minecraft/client/gui/GuiIngame
+old-maker-7         net/minecraftforge/client/GuiIngameForge
+old-maker-8         crafttweaker/mc1120/formatting/FormattedMarkupString
+old-maker-9         crafttweaker/mc1120/formatting/FormattedStringJoin
+old-maker-10        net/minecraft/enchantment/Enchantment
+old-maker-11        net/minecraft/potion/PotionUtils
+old-maker-12        mcjty/theoneprobe/apiimpl/client/ElementTextRender
+theoneprobe-values  mcjty/theoneprobe/network/NetworkTools
+
+# typing: writeText, cursorPosition, selectionEnd, text, drawTextBox and isFocused
+edit-box.write      func_146191_b(Ljava/lang/String;)V
+edit-box.cursor     field_146224_r:I
+edit-box.mark       field_146223_s:I
+edit-box.text       field_146216_j:Ljava/lang/String;
+edit-box.draw       func_146194_f()V
+edit-box.is-focused field_146213_o:Z
+# handleInput takes all keys there are. A sign and a book have no field: tileSign, editLine, signText, getUnformattedText,
+# pageGetCurrent, bookTitle, bookGettingSigned
+old-screen.input    func_146269_k()V
+old-sign            net/minecraft/client/gui/inventory/GuiEditSign
+old-sign.block      field_146848_f:Lnet/minecraft/tileentity/TileEntitySign;
+old-sign.line       field_146851_h:I
+old-sign-block      net/minecraft/tileentity/TileEntitySign
+old-sign-block.lines  field_145915_a:[Lnet/minecraft/util/text/ITextComponent;
+old-book            net/minecraft/client/gui/GuiScreenBook
+old-book.page       func_146456_p()Ljava/lang/String;
+old-book.title      field_146482_z:Ljava/lang/String;
+old-book.is-signing field_146480_s:Z
+# drawScreen, bookIsUnsigned, sendBookToServer, bookPages, tagCount, getStringTagAt
+old-book.draw       func_73863_a(IIF)V
+old-book.is-written field_146475_i:Z
+old-book.save       func_146462_a(Z)V
+old-book.pages      field_146483_y:Lnet/minecraft/nbt/NBTTagList;
+old-list.size       func_74745_c()I
+old-list.text       func_150307_f(I)Ljava/lang/String;
+old-list            net/minecraft/nbt/NBTTagList
+
+# what somebody has written himself, and an advancement, which nobody has
+sign                net/minecraft/client/renderer/tileentity/TileEntitySignRenderer
+world-row           net/minecraft/client/gui/GuiListWorldSelectionEntry
+server-row          net/minecraft/client/gui/ServerListEntryNormal
+old-chat-lines      net/minecraft/client/gui/GuiNewChat
+old-chat-lines.draw func_146230_a(I)V
+old-text            net/minecraft/util/text/ITextComponent
+old-text.all        func_150260_c()Ljava/lang/String;
+old-message         net/minecraft/util/text/TextComponentTranslation
+old-message.key     func_150268_i()Ljava/lang/String;
+old-box-1           net/minecraft/client/gui/inventory/GuiChest
+old-box-1.labels    func_146979_b(II)V
+old-box-2           net/minecraft/client/gui/inventory/GuiShulkerBox
+old-box-3           net/minecraft/client/gui/inventory/GuiFurnace
+old-box-4           net/minecraft/client/gui/inventory/GuiDispenser
+old-box-5           net/minecraft/client/gui/GuiHopper
+anvil               net/minecraft/inventory/ContainerRepair
+anvil.name          func_82850_a(Ljava/lang/String;)V
+sign-update         net/minecraft/network/play/client/CPacketUpdateSign
+advancement         net/minecraft/advancements/DisplayInfo
+old-component       net/minecraft/util/text/ITextComponent
+old-literal         net/minecraft/util/text/TextComponentString
+lan-row             net/minecraft/client/gui/ServerListEntryLanDetected
+
+# what somebody has called something: getText, readString, writeString, readPacketData, readNBT, data, getCustomNameTag, getOwnerId, getOwnerUniqueId, readFromNBT, signText
+edit-box.value      func_146179_b()Ljava/lang/String;
+packet              net/minecraft/network/PacketBuffer
+packet.read         func_150789_c(I)Ljava/lang/String;
+packet.write        func_180714_a(Ljava/lang/String;)Lnet/minecraft/network/PacketBuffer;
+advancements        net/minecraft/network/play/server/SPacketAdvancementInfo
+advancements.read   func_148837_a(Lnet/minecraft/network/PacketBuffer;)V
+nbt                 net/minecraft/nbt/NBTTagCompound
+nbt.read            func_152449_a(BLjava/lang/String;Ljava/io/DataInput;ILnet/minecraft/nbt/NBTSizeTracker;)Lnet/minecraft/nbt/NBTBase;
+nbt-any             net/minecraft/nbt/NBTBase
+nbt-string          net/minecraft/nbt/NBTTagString
+nbt-string.text     field_74751_a:Ljava/lang/String;
+entity              net/minecraft/entity/Entity
+entity.called       func_95999_t()Ljava/lang/String;
+pet                 net/minecraft/entity/IEntityOwnable
+pet.owner           func_184753_b()Ljava/util/UUID;
+horse               net/minecraft/entity/passive/AbstractHorse
+horse.owner         func_184780_dh()Ljava/util/UUID;
+sign-block          net/minecraft/tileentity/TileEntitySign
+sign-block.load     func_145839_a(Lnet/minecraft/nbt/NBTTagCompound;)V
+sign-block.lines    field_145915_a:[Lnet/minecraft/util/text/ITextComponent;
+old-component.siblings  func_150253_a()Ljava/util/List;
+
+# pictures: a texture opens its file itself
+resources           net/minecraft/client/resources/IResourceManager
+textures            net/minecraft/client/renderer/texture/TextureManager
+textures.by-name    field_110585_a:Ljava/util/Map;
+texture             net/minecraft/client/renderer/texture/AbstractTexture
+texture.release     func_147631_c()V
+dynamic-texture     net/minecraft/client/renderer/texture/DynamicTexture
+old-texture         net/minecraft/client/renderer/texture/SimpleTexture
+old-texture.name    field_110568_b:Lnet/minecraft/util/ResourceLocation;
+
+# letters are pictures of 256: glyphWidth, locationFontTexture, reloadListeners, getScaleFactor, getResource, and what
+# TextureUtil does: glGenTextures, allocateTexture, uploadTexture, deleteTexture
+old-font.sizes      field_78287_e:[B
+old-font.picture    field_111273_g:Lnet/minecraft/util/ResourceLocation;
+old-files           net/minecraft/client/resources/IReloadableResourceManager
+old-packs.told      field_110546_b:Ljava/util/List;
+resources.one       func_110536_a(Lnet/minecraft/util/ResourceLocation;)Lnet/minecraft/client/resources/IResource;
+old-window          net/minecraft/client/gui/ScaledResolution
+old-window.scale    func_78325_e()I
+old-picture         net/minecraft/client/renderer/texture/ITextureObject
+old-card            net/minecraft/client/renderer/texture/TextureUtil
+old-card.number     func_110996_a()I
+old-card.room       func_110991_a(III)V
+old-card.fill       func_110988_a(I[III)V
+old-card.free       func_147942_a(I)V
+
+# searches
+suffix-array           net/minecraft/client/util/SuffixArray
+search-trees           net/minecraft/client/util/SearchTree
+
+# mods
+ftbquests-texts        com/feed_the_beast/ftbquests/client/FTBQuestsClient
+ftbquests-texts.parse  addI18nAndColors
+ftbquests-book         com/feed_the_beast/ftbquests/client/ClientQuestFile
+ftbquests-quest        com/feed_the_beast/ftbquests/quest/Quest
+ftbquests-screen       com/feed_the_beast/ftbquests/gui/tree/GuiQuestTree
+ftblibrary-screens     com/feed_the_beast/ftblib/lib/client/ClientUtils
+ftblibrary-box         com/feed_the_beast/ftblib/lib/gui/TextBox
+ftblibrary-box.write   writeText
+ftblibrary-box.cursor  cursorPosition
+ftblibrary-box.mark    selectionEnd
+ftblibrary-box.text    text
+crafttweaker-text      crafttweaker/mc1120/formatting/FormattedString
+crafttweaker-row       crafttweaker/mc1120/actions/ActionSetTranslation
+crafttweaker-name      crafttweaker/mc1120/actions/ActionSetStackTranslation
+patchouli-contents     vazkii/patchouli/client/book/BookContents
+patchouli-edition      vazkii/patchouli/client/book/BookContents
+patchouli-lines        vazkii/patchouli/client/book/gui/BookTextRenderer
+patchouli-entry        vazkii/patchouli/client/book/BookEntry
+patchouli-category     vazkii/patchouli/client/book/BookCategory
+patchouli-screen       vazkii/patchouli/client/book/gui/GuiBook
+patchouli-books        vazkii/patchouli/common/book/BookRegistry
+betterquesting-texts   betterquesting/api2/utils/QuestTranslation
+betterquesting-box     betterquesting/api2/client/gui/panels/content/PanelTextBox
+betterquesting-button  betterquesting/api2/client/gui/controls/PanelButton
+smoothfont-letters     bre/smoothfont/FontProperty

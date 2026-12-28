@@ -1,0 +1,32 @@
+like 1.19.2
+
+# Before 1.19 a component is its text, or its key and what goes into it: nothing inside of it says so.
+component.contents   -
+component.literal    -
+literal              -
+translatable         net/minecraft/network/chat/TranslatableComponent
+translatable.key     getKey()Ljava/lang/String;
+translatable.values  getArgs()[Ljava/lang/Object;
+text-component       net/minecraft/network/chat/TextComponent
+kept-component       net/minecraft/network/chat/BaseComponent
+
+# A field with several lines is there only from 1.19 on.
+text-area              -
+
+edit-lines           -
+search-trees  net/minecraft/client/searchtree/ReloadableSearchTree
+
+ftbquests-image        dev/ftb/mods/ftbquests/gui/quests/ChapterImageButton
+ftbquests-image.hover  addMouseOverText
+
+# What Forge's list of mods opens settings with.
+forge-button  net/minecraftforge/client/ConfigGuiHandler$ConfigGuiFactory
+
+# KubeJS until 1.19 makes its texts as in 1.16.5, in a package of its own.
+kubejs-texts   -
+kubejs-names   -
+kubejs-text    dev/latvian/mods/kubejs/bindings/ComponentWrapper
+kubejs-pack    dev/latvian/mods/kubejs/client/KubeJSClientResourcePack
+
+# There is no box for several lines before 1.19.
+edit-lines.value    -

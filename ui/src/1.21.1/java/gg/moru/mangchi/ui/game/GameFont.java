@@ -1,0 +1,116 @@
+package gg.moru.mangchi.ui.game;
+
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
+import gg.moru.mangchi.ui.Spots;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.function.Function;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.FormattedCharSequence;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/**
+ * Stands in for a font of the game while somebody wants to know what is on the screen. That one still draws, and this one says
+ * what and where. Whatever else the game and mods ask of a font it can do by itself, for it has the same letters.
+ */
+final class GameFont extends Font {
+    /** How high a line is. */
+    private static final int LINE = 9;
+    private static final Map<Font, GameFont> ALL = new IdentityHashMap<>();
+    /** Gets every line; null while nobody wants it. What was made while the game drew keeps this font, and draws with it later too. */
+    private static Spots spots;
+
+    private final Font font;
+    private final Vector3f corner = new Vector3f();
+
+    private GameFont(Font font) {
+        super((Function<?, ?>) of(font, Function.class), (boolean) of(font, boolean.class));
+        this.font = font;
+    }
+
+    /** @param spots gets what is drawn from here on; null for nobody */
+    static void read(Spots spots) {
+        GameFont.spots = spots;
+    }
+
+    /** @return the one that stands in for it, which may be itself */
+    static GameFont of(Font font) {
+        return font instanceof GameFont ? (GameFont) font : ALL.computeIfAbsent(font, GameFont::new);
+    }
+
+    /** What a font is made with. Mods may have given it more of a kind, which come later. */
+    private static Object of(Font font, Class<?> type) {
+        try {
+            for (Field field : Font.class.getDeclaredFields()) {
+                if (field.getType() == type && !Modifier.isStatic(field.getModifiers())) {
+                    field.setAccessible(true);
+                    return field.get(font);
+                }
+            }
+        } catch (IllegalAccessException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+        throw new IllegalStateException("a font is made in another way");
+    }
+
+    @Override
+    public int drawInBatch(String text, float x, float y, int color, boolean hasShadow, Matrix4f pose, MultiBufferSource buffers,
+            DisplayMode mode, int background, int light, boolean isMixed) {
+        int end = font.drawInBatch(text, x, y, color, hasShadow, pose, buffers, mode, background, light, isMixed);
+        if (spots != null) {
+            see(text, null, x, y, hasShadow ? end - 1 : end, pose);
+        }
+        return end;
+    }
+
+    @Override
+    public int drawInBatch(FormattedCharSequence line, float x, float y, int color, boolean hasShadow, Matrix4f pose, MultiBufferSource buffers,
+            DisplayMode mode, int background, int light) {
+        int end = font.drawInBatch(line, x, y, color, hasShadow, pose, buffers, mode, background, light);
+        if (spots != null) {
+            see(null, line, x, y, hasShadow ? end - 1 : end, pose);
+        }
+        return end;
+    }
+
+    @Override
+    public void drawInBatch8xOutline(FormattedCharSequence line, float x, float y, int color, int edge, Matrix4f pose, MultiBufferSource buffers,
+            int light) {
+        font.drawInBatch8xOutline(line, x, y, color, edge, pose, buffers, light);
+        if (spots != null) {
+            see(null, line, x, y, x + font.width(line), pose);
+        }
+    }
+
+    /** Where that is in the window, wherever the game and mods have turned and moved it to. @param text null for a {@code line} */
+    private void see(String text, FormattedCharSequence line, float x, float y, float right, Matrix4f pose) {
+        try {
+            Window window = Minecraft.getInstance().getWindow();
+            float fromX = Float.MAX_VALUE;
+            float fromY = Float.MAX_VALUE;
+            float toX = -Float.MAX_VALUE;
+            float toY = -Float.MAX_VALUE;
+            for (int i = 0; i < 4; i++) {
+                pose.transformPosition((i & 1) == 0 ? x : right, (i & 2) == 0 ? y : y + LINE, 0, corner);
+                RenderSystem.getModelViewMatrix().transformPosition(corner);
+                RenderSystem.getProjectionMatrix().transformProject(corner);
+                float across = (corner.x + 1) / 2 * window.getWidth();
+                float down = (1 - corner.y) / 2 * window.getHeight();
+                fromX = Math.min(fromX, across);
+                fromY = Math.min(fromY, down);
+                toX = Math.max(toX, across);
+                toY = Math.max(toY, down);
+            }
+            spots.add(text == null ? GameLine.of(line) : spots.seen(text), fromX, fromY, toX, toY, Cut.now(window.getHeight()), spots.tooltip());
+        } catch (IllegalAccessException | RuntimeException | LinkageError problem) {
+            spots.failed(problem);
+            spots = null;
+        }
+    }
+}

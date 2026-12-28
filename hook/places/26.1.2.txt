@@ -1,0 +1,80 @@
+# Nothing in it has been hidden since 26.1, and the classes are what they were or somewhere else altogether.
+like 1.21.1
+
+component-json      -
+
+graphics            net/minecraft/client/gui/GuiGraphicsExtractor
+box.labels          extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V
+sign                net/minecraft/client/renderer/blockentity/AbstractSignRenderer
+
+# our screen, and the keys: a frame is put together before any of it is drawn, and what is pressed is one object
+screen.draw         extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V
+tooltips            net/minecraft/client/gui/GuiGraphicsExtractor
+toasts              net/minecraft/client/gui/components/toasts/ToastManager
+toasts.draw         extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V
+keyboard            -
+key-events          net/minecraft/client/KeyboardHandler
+key-events.press    keyPress(JILnet/minecraft/client/input/KeyEvent;)V
+key-event           net/minecraft/client/input/KeyEvent
+key-event.key       key()I
+mouse               -
+mouse-events        net/minecraft/client/MouseHandler
+mouse-events.press  onButton(JLnet/minecraft/client/input/MouseButtonInfo;I)V
+mouse-event         net/minecraft/client/input/MouseButtonInfo
+mouse-event.button  button()I
+options.set-key     -
+options.save        save()V
+key.matches         matches(Lnet/minecraft/client/input/KeyEvent;)Z
+key-group           net/minecraft/client/KeyMapping$Category
+key-group.misc      MISC:Lnet/minecraft/client/KeyMapping$Category;
+options.debug-keys  debugKeys:[Lnet/minecraft/client/KeyMapping;
+
+# pictures: a texture is read first, and then taken
+texture.release     close()V
+texture-file        net/minecraft/client/renderer/texture/TextureContents
+preloaded-texture   -
+simple-texture      net/minecraft/client/renderer/texture/SimpleTexture
+simple-texture.read loadContents(Lnet/minecraft/server/packs/resources/ResourceManager;)Lnet/minecraft/client/renderer/texture/TextureContents;
+reloadable-texture  net/minecraft/client/renderer/texture/ReloadableTexture
+reloadable-texture.take apply(Lnet/minecraft/client/renderer/texture/TextureContents;)V
+
+# typing
+edit-box.format       applyFormat(Ljava/lang/String;I)Lnet/minecraft/util/FormattedCharSequence;
+book-line             -
+key-events.typed    charTyped(JLnet/minecraft/client/input/CharacterEvent;)V
+key-event.scan      scancode()I
+key-event.others    modifiers()I
+letter-event        net/minecraft/client/input/CharacterEvent
+letter-event.code   codepoint()I
+listener.typed      charTyped(Lnet/minecraft/client/input/CharacterEvent;)Z
+listener.pressed    keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z
+edit-box.pressed    keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z
+line-editor.pressed keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z
+text-area.pressed   keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z
+book-editor.pressed -
+
+# more lists have a field to type into
+search-biomes       net/minecraft/client/gui/screens/CreateBuffetWorldScreen$BiomeList
+search-rules        net/minecraft/client/gui/screens/worldselection/AbstractGameRulesScreen$RuleList
+search-packs        net/minecraft/client/gui/screens/packs/PackSelectionScreen
+
+# mods
+ftblibrary-screens  dev/ftb/mods/ftblibrary/client/util/ClientUtils
+ftblibrary-box      dev/ftb/mods/ftblibrary/client/gui/widget/TextBox
+kubegroovy-texts    dev/uncandango/kubegroovy/plugin/builtin/wrapper/TextWrapper
+kubegroovy-names    dev/uncandango/kubegroovy/client/LangKubeEvent
+
+# what somebody has called something
+component-json.read     -
+component-json.lenient  -
+nbt-string.text     value:Ljava/lang/String;
+pet.owner           getOwnerReference()Lnet/minecraft/world/entity/EntityReference;
+
+# a font of the player's
+font-set.drawn      glyphCache:Lnet/minecraft/client/gui/font/CodepointMap;
+font-set.widths     -
+font-set.pictures   -
+font-set.drawer     stitcher:Lnet/minecraft/client/gui/font/GlyphStitcher;
+font-drawer         net/minecraft/client/gui/font/GlyphStitcher
+font-drawer.pictures  textures:Ljava/util/List;
+window.scale        getGuiScale()I

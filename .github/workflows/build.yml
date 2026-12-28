@@ -1,0 +1,32 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      # gradle-wrapper.jar 체크섬 검증 포함
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      # 버전별 실제 게임 클래스로 변환 검사. 게임 파일은 검사 중에만 사용
+      - run: ./gradlew :hook:places
+      - run: ./gradlew build
+      # 네이티브 라이브러리 미포함 jar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mangchi-without-native-libraries
+          path: build/libs/*.jar
+          if-no-files-found: error

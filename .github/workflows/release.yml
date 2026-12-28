@@ -1,0 +1,165 @@
+name: Release
+
+# v* 태그: 전체 플랫폼 빌드 후 릴리스 초안 생성
+# 수동 실행: 초안 생성을 제외한 전체 과정 확인
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  libraries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # 태그, gradle.properties의 mod.version, 릴리스 노트 제목의 버전 일치 확인
+      - name: Check version
+        run: |
+          version=$(sed -n 's/^mod\.version=//p' gradle.properties)
+          if [[ $GITHUB_REF_TYPE = tag && $GITHUB_REF_NAME != "v$version" ]]; then
+            echo "::error file=gradle.properties::Tag $GITHUB_REF_NAME does not match mod.version $version."
+            exit 1
+          fi
+          if ! head -n 1 "docs/releases/$version.md" | grep -q "^# v$version — "; then
+            echo "::error::docs/releases/$version.md does not start with '# v$version — <title>'."
+            exit 1
+          fi
+      - run: rustup toolchain install
+        working-directory: scan/src/main/rust
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Install linker for Linux and macOS
+        run: pip install cargo-zigbuild==0.25.1 ziglang==0.17.1
+      - name: Download Windows SDK libraries
+        env:
+          SUM: d870eb4b2f390878af6da1ccd3cf321d22fcb72720984853b4be732ae597fc88
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o xwin.tar.gz https://github.com/Jake-Shadle/xwin/releases/download/0.10.0/xwin-0.10.0-x86_64-unknown-linux-musl.tar.gz
+          echo "$SUM  xwin.tar.gz" | sha256sum --check
+          tar -xzf xwin.tar.gz --strip-components=1
+          ./xwin --accept-license --arch x86_64,aarch64 splat --output windows
+      - run: scan/natives.sh
+        env:
+          XWIN: ${{ runner.temp }}/windows
+      # natives.sh가 생성한 라이선스 목록이 저장소와 같은지 확인
+      - run: git diff --exit-code THIRD_PARTY_NOTICES
+      - uses: actions/upload-artifact@v7
+        with:
+          name: libraries
+          path: scan/src/main/resources/natives
+          if-no-files-found: error
+
+  # 플랫폼별 라이브러리 로드 테스트
+  systems:
+    needs: libraries
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - uses: actions/download-artifact@v8
+        with:
+          name: libraries
+          path: scan/src/main/resources/natives
+      - run: ./gradlew :scan:test
+      # 라이브러리가 없으면 테스트가 실패하지 않고 생략되므로 별도로 확인
+      - name: Check for skipped tests
+        run: |
+          if grep -L 'skipped="0"' scan/build/test-results/test/*.xml | grep .; then
+            echo "::error::Tests skipped. No library for ${{ matrix.runner }}."
+            exit 1
+          fi
+
+  jar:
+    needs: libraries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - uses: actions/download-artifact@v8
+        with:
+          name: libraries
+          path: scan/src/main/resources/natives
+      - run: ./gradlew :hook:places
+      - run: ./gradlew build
+      - name: Check jar
+        working-directory: build/libs
+        run: |
+          jar=$(ls mangchi-*.jar)
+          if ! [[ -f ${jar%.jar}.json ]]; then
+            echo "::error::$jar cannot be released. See the output of the previous step."
+            exit 1
+          fi
+          # 개발 빌드에는 커밋 해시가 표시되고, 태그 빌드에는 표시되지 않음
+          commit=$(unzip -p "$jar" META-INF/MANIFEST.MF | tr -d '\r' | sed -n 's/^Mangchi-Commit: //p')
+          expected=$([[ $GITHUB_REF_TYPE = tag ]] || echo "${GITHUB_SHA::7}")
+          if [[ $commit != "$expected" ]]; then
+            echo "::error::Commit in $jar is '$commit', expected '$expected'."
+            exit 1
+          fi
+          sha256sum "$jar" | tee "$jar.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mangchi
+          path: build/libs
+          if-no-files-found: error
+
+  # macOS 러너 대기 시간이 길어 systems의 완료를 기다리지 않음. 게시 전에 결과 확인 필요
+  draft:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: jar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      # 빌드 출처 증명 (gh attestation verify)
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: mangchi
+          path: files
+      - uses: actions/attest@v4
+        with:
+          subject-path: files/*.jar
+      # 첫 줄은 제목, 나머지는 본문
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=docs/releases/${GITHUB_REF_NAME#v}.md
+          title=$(sed -n '1s/^# //p' "$file")
+          read -r sum jar < <(cat files/*.sha256)
+          { tail -n +3 "$file"; printf '\n### 체크섬\n\n- `%s` (SHA-256): `%s`\n' "$jar" "$sum"; } > notes.md
+          case $(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2>/dev/null) in
+            true) gh release delete "$GITHUB_REF_NAME" --yes ;;
+            false)
+              echo "::error::$GITHUB_REF_NAME is already published."
+              exit 1 ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" files/* --draft --verify-tag --title "$title" --notes-file notes.md

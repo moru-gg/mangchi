@@ -1,0 +1,92 @@
+like 1.20.1
+
+# language
+languages.select    setSelected(Lnet/minecraft/client/resources/language/LanguageInfo;)V
+
+# the game itself, and its files
+packs               net/minecraft/server/packs/resources/SimpleReloadableResourceManager
+
+# text: a component is its own contents
+component.contents  -
+component.literal   -
+literal             -
+translatable        net/minecraft/network/chat/TranslatableComponent
+text-component      net/minecraft/network/chat/TextComponent
+kept-component      net/minecraft/network/chat/BaseComponent
+
+graphics            com/mojang/blaze3d/vertex/PoseStack
+edit-lines          -
+box.labels          renderLabels(Lcom/mojang/blaze3d/vertex/PoseStack;II)V
+anvil.name          setItemName(Ljava/lang/String;)V
+# There the book itself goes to the server, and not what is in it.
+book-update         -
+book-editor.save    saveChanges(Z)V
+book-editor.pages   pages:Ljava/util/List;
+book-editor.title   title:Ljava/lang/String;
+sign-editor         net/minecraft/client/gui/screens/inventory/SignEditScreen
+
+# our screen, and the keys: Forge draws all of a screen with what mods lay over it, and the game itself its notices
+screen              net/minecraftforge/client/ForgeHooksClient
+screen.draw         drawScreen
+renderer            net/minecraft/client/Minecraft
+toasts.draw         render(Lcom/mojang/blaze3d/vertex/PoseStack;)V
+screen-caller       net/minecraft/client/renderer/GameRenderer
+tooltips            net/minecraft/client/gui/screens/Screen
+forge-button        -
+keys-screen         net/minecraft/client/gui/screens/controls/ControlsScreen
+
+# typing: no field has several lines yet
+text-area           -
+
+# searches
+search-trees        net/minecraft/client/searchtree/ReloadableSearchTree
+
+# mods: FTB Library makes the components of a quest, Patchouli reads no packs, and KubeJS has another package
+ae2-guide           -
+ae2-guide-picture   -
+fancymenu-picture   -
+ftbquests-texts     dev/ftb/mods/ftblibrary/util/ClientTextComponentUtils
+ftbquests-texts.parse  parse
+ftbquests-image     dev/ftb/mods/ftbquests/gui/quests/ChapterImageButton
+ftbquests-image.hover  addMouseOverText
+ftbquests-editor    -
+ftbquests-screen    dev/ftb/mods/ftbquests/gui/quests/QuestScreen
+ftblibrary-screens  dev/ftb/mods/ftblibrary/util/ClientUtils
+jade-names          -
+ftblibrary-box.write   writeText
+ftblibrary-box.cursor  cursorPosition
+ftblibrary-box.mark    selectionEnd
+guideme-guide       -
+guideme-picture     -
+kubejs-texts        -
+kubejs-names        -
+kubejs-text         dev/latvian/kubejs/text/Text
+kubejs-string       dev/latvian/kubejs/text/TextString
+kubejs-pack         dev/latvian/kubejs/client/KubeJSClientResourcePack
+patchouli-folder    -
+patchouli-packs     -
+patchouli-pages     -
+patchouli-contents  vazkii/patchouli/client/book/BookContents
+
+# what somebody has called something
+edit-lines.value    -
+advancements.read   read(Lnet/minecraft/network/FriendlyByteBuf;)V
+sign-text           -
+sign-text.new       -
+sign-block          net/minecraft/world/level/block/entity/SignBlockEntity
+sign-block.load     load(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;)V
+sign-block.lines    messages:[Lnet/minecraft/network/chat/Component;
+pet                 net/minecraft/world/entity/TamableAnimal
+horse               net/minecraft/world/entity/animal/horse/AbstractHorse
+horse.owner         getOwnerUUID()Ljava/util/UUID;
+ftblibrary-snbt     -
+
+# a font of the player's: each of the game's fonts has its letters to itself, and what reads a file is made of numbers alone
+fonts.to-close      -
+font-set.drawn      glyphs:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+font-set.widths     glyphInfos:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+letter-map          -
+letter-map.clear    -
+font-file           net/minecraft/client/gui/font/providers/TrueTypeGlyphProviderBuilder
+font-file.read      create(Lnet/minecraft/server/packs/resources/ResourceManager;)Lcom/mojang/blaze3d/font/GlyphProvider;
+font-file-shift     -

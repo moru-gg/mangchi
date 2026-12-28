@@ -1,0 +1,14 @@
+# Our line in the list of mods. What we do is in none of its files, so there is no code to load.
+modLoader = "lowcodefml"
+loaderVersion = "[1,)"
+license = "MIT"
+issueTrackerURL = "${mod['sources']}/issues"
+
+[[mods]]
+modId = "${mod['id']}"
+version = "${mod['version']}"
+displayName = "${mod['name']}"
+displayURL = "${mod['home']}"
+authors = "Kunho Park"
+logoFile = "icon.png"
+description = "모드를 내 언어로. Mods in your language."

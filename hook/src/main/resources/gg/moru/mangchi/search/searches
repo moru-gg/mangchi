@@ -1,0 +1,135 @@
+# Classes that compare names with what somebody typed into another class. One that has the field to type into itself is
+# found without this file, see SearchRewriter. In those here patterns and positions count too, not only String.contains.
+# One with a question mark does that in some versions of its mod only.
+
+# JEI when it is told to save memory, EMI and REI
+at/ridgo8/moreoverlays/itemsearch/GuiRenderer
+dev/emi/emi/search/NameQuery ?
+dev/emi/emi/search/RegexNameQuery
+me/shedaniel/rei/impl/client/search/method/DefaultInputMethod
+mezz/jei/common/search/ElementSearchLowMem
+mezz/jei/gui/search/ElementSearchLowMem
+mezz/jei/search/ElementSearchLowMem
+
+# Terminals and other storage
+appeng/client/gui/me/search/NameSearchPredicate
+appeng/client/gui/me/search/SearchPredicates
+appeng/client/gui/me/search/TooltipsSearchPredicate
+appeng/client/me/FluidRepo
+appeng/client/me/ItemRepo
+com/buuz135/functionalstorage/inventory/ArmoryCabinetMenu
+com/buuz135/replication/client/gui/ReplicationTerminalScreen$PatternMenu
+com/github/alexthe668/cloudstorage/inventory/CloudChestMenu
+com/hollingsworth/arsnouveau/client/container/AbstractStorageTerminalScreen
+com/refinedmods/refinedstorage/common/autocrafting/autocraftermanager/AutocrafterManagerContainerMenu$SubViewGroup
+com/refinedmods/refinedstorage/common/autocrafting/patterngrid/AlternativeContainerMenu
+com/refinedmods/refinedstorage/common/grid/query/GridQueryParser
+com/refinedmods/refinedstorage/screen/grid/filtering/NameGridFilter
+com/refinedmods/refinedstorage/screen/grid/filtering/TooltipGridFilter
+com/tom/storagemod/gui/AbstractStorageTerminalScreen
+com/tom/storagemod/gui/GuiStorageTerminalBase
+com/tom/storagemod/screen/AbstractStorageTerminalScreen
+com/ultramega/cabletiers/common/advancedfilter/AdvancedFilterContainerMenu
+com/ultramega/stepcrafter/common/support/AbstractStepManagerContainerMenu$SubViewGroup
+damien/nodeworks/screen/InventoryRepo
+jagm/classicpipes/inventory/menu/RequestMenu
+mcjty/rftoolsstorage/modules/scanner/blocks/StorageScannerTileEntity
+mekanism/common/content/qio/SearchQueryParser$QueryType ?
+mekanism/common/content/qio/SearchQueryParser$QueryType$1
+mekanism/common/content/qio/SearchQueryParser$QueryType$3
+moze_intel/projecte/gameObjs/container/inventory/TransmutationInventory
+net/p3pp3rf1y/sophisticatedinventoryinteractions/client/SearchPhraseMatcher
+org/cyclops/integratedterminals/core/terminalstorage/query/IngredientQueryMatchers
+
+# Choosing one of many: kitchens, markets, chisels, quests, filters
+ca/teamdman/sfm/client/screen/widget/PickList
+com/breakinblocks/justenoughcraftingtables/client/gui/SearchQuery
+com/in2bubble/architecturalbuildingwand/client/PlannerBlockCatalog
+com/ldtteam/structurize/client/gui/WindowReplaceBlock ?
+com/ldtteam/structurize/client/gui/WindowSelectRes
+com/minecolonies/core/client/gui/WindowHutAllInventory
+com/minecolonies/core/client/gui/WindowPostBox
+com/minecolonies/core/client/gui/WindowPostBoxMain
+com/minecolonies/core/client/gui/WindowSelectRes
+com/minecolonies/core/client/gui/modules/EntityListModuleWindow
+com/minecolonies/core/client/gui/modules/ItemListModuleWindow
+com/minecolonies/core/client/gui/modules/building/EntityListModuleWindow
+com/minecolonies/core/client/gui/modules/building/ItemListModuleWindow
+com/minecolonies/core/client/gui/modules/building/RestaurantMenuModuleWindow
+com/moulberry/axiom/displayentity/ItemList
+com/moulberry/axiom/editor/BlockList
+dev/ftb/mods/ftbfiltersystem/client/gui/ItemConfigScreen$SearchEntry
+dev/ftb/mods/ftblibrary/client/gui/screens/AbstractButtonListScreen$ButtonPanel
+dev/ftb/mods/ftblibrary/client/gui/widget/DropDownMenu$MainPanel
+dev/ftb/mods/ftblibrary/config/ui/SelectFluidScreen$FluidStackButton
+dev/ftb/mods/ftblibrary/config/ui/SelectItemStackScreen$ItemStackButton
+dev/ftb/mods/ftblibrary/ui/DropDownMenu$MainPanel
+dev/ftb/mods/ftblibrary/ui/misc/AbstractButtonListScreen$ButtonPanel
+dev/ftb/mods/ftblibrary/ui/misc/ButtonListBaseScreen$1 ?
+dev/ftb/mods/ftblibrary/ui/misc/ButtonListBaseScreen$ButtonPanel
+dev/ftb/mods/ftblibrary/util/SearchTerms
+dev/ftb/mods/ftbquests/client/gui/SelectQuestObjectScreen$QuestObjectButton ?
+earth/terrarium/chipped/common/menus/WorkbenchMenu
+fr/harmex/cobbledollars/common/client/gui/screen/widget/CategoryListWidget
+fr/harmex/cobbledollars/common/client/gui/screen/widget/OfferListWidget
+immersive_paintings/client/gui/ImmersivePaintingScreen
+io/github/chiselteam/chisel/client/gui/palette/PaletteBlockPicker
+io/github/chiselteam/chisel/menu/ChiselSelectionInventory
+io/github/lightman314/lightmanscurrency/api/traders/terminal/ITradeSearchFilter
+io/github/lightman314/lightmanscurrency/common/traders/terminal/filters/BasicSearchFilter
+io/github/lightman314/lightmanscurrency/common/traders/terminal/filters/ItemTraderSearchFilter
+me/desht/pneumaticcraft/client/gui/ItemSearcherScreen$SearchEntry
+net/blay09/mods/cookingforblockheads/container/ContainerRecipeBook
+net/blay09/mods/cookingforblockheads/container/RecipeBookContainer
+net/blay09/mods/cookingforblockheads/menu/KitchenMenu
+net/blay09/mods/cookingforblockheads/menu/RecipeBookMenu
+net/blay09/mods/farmingforblockheads/container/ContainerMarketClient
+net/blay09/mods/farmingforblockheads/menu/MarketClientMenu
+net/blay09/mods/farmingforblockheads/menu/MarketMenu ?
+net/creeperhost/polylib/client/modulargui/elements/GuiFuzzyFinder
+org/cyclops/integrateddynamics/core/client/gui/WidgetTextFieldDropdown
+team/creative/creativecore/common/gui/control/collection/GuiStackSelector
+team/creative/creativecore/common/gui/controls/GuiStackSelector
+team/creative/creativecore/common/gui/controls/collection/GuiStackSelector
+
+# Guide books, trees of skills, creatures
+blusunrize/lib/manual/ManualElementItem
+com/cobblemon/mod/common/api/pokedex/filter/SearchFilter
+com/cobblemon/mod/common/api/storage/pc/search/Search$Companion
+com/klikli_dev/modonomicon/book/entries/BookEntry
+com/leclowndu93150/thaumaturge/client/screen/research/BrowserSearch
+daripher/skilltree/client/screen/SkillTreeScreen
+daripher/skilltree/client/widget/SelectionList
+hellfirepvp/astralsorcery/client/gui/GuiJournalKnowledgeIndex
+hellfirepvp/astralsorcery/client/gui/GuiJournalPerkTree
+hellfirepvp/astralsorcery/client/screen/tome/TomePerkTreeScreen
+hellfirepvp/astralsorcery/client/screen/tome/research/TomeResearchSearchRenderer
+me/justahuman/more_cobblemon_tweaks/features/pc/search/predicates/NameOrSpeciesPredicate
+vazkii/patchouli/client/book/BookEntry
+
+# Maps
+journeymap/client/ui/waypointmanager/WaypointManagerQueryService
+wraith/fwaystones/util/SearchType
+xaero/common/gui/GuiWaypoints ?
+xaero/map/element/MapElementMenuRenderer
+
+# Settings, keys and mods
+com/blamejared/searchables/api/SearchableComponent
+com/mrcrayfish/configured/client/screen/ConfigScreen ?
+com/teamresourceful/resourcefulconfig/client/ConfigScreenContext
+com/teamresourceful/resourcefulconfig/client/utils/ConfigSearching ?
+com/terraformersmc/modmenu/util/mod/ModSearch
+com/thecsdev/commonmc/api/stats/util/SubjectStats
+dev/isxander/yacl3/gui/OptionListWidget$OptionEntry
+dev/isxander/yacl3/gui/controllers/ActionController$ActionControllerElement
+dev/isxander/yacl3/gui/controllers/ControllerWidget
+dev/isxander/yacl3/gui/controllers/LabelController$LabelControllerElement
+dev/isxander/yacl3/gui/controllers/ListEntryWidget
+io/github/thecsdev/betterstats/client/gui/screen/BetterStatsScreen
+me/shedaniel/clothconfig2/forge/gui/entries/DropdownBoxEntry$DefaultDropdownMenuElement
+me/shedaniel/clothconfig2/gui/entries/DropdownBoxEntry$DefaultDropdownMenuElement
+me/shedaniel/clothconfig2/gui/widget/SearchFieldEntry
+snownee/jade/gui/config/OptionsList
+xaero/common/gui/GuiSettings
+xaero/lib/client/gui/GuiSettings
+xaero/map/gui/GuiSettings

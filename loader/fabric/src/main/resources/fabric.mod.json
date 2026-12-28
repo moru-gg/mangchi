@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod['id']}",
+  "version": "${mod['version']}",
+  "name": "${mod['name']}",
+  "description": "모드를 내 언어로. Mods in your language.",
+  "authors": ["Kunho Park"],
+  "contact": {
+    "homepage": "${mod['home']}",
+    "sources": "${mod['sources']}",
+    "issues": "${mod['sources']}/issues"
+  },
+  "icon": "assets/${mod['id']}/icon.png",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "preLaunch": ["${mod['package']}.fabric.FabricEntry"],
+    "modmenu": ["${mod['package']}.fabric.ModMenuEntry"]
+  },
+  "depends": { "fabricloader": ">=0.13.3" }
+}

@@ -1,0 +1,11 @@
+like 26.1.2
+
+# What is on the screen has its own class.
+renderer            net/minecraft/client/gui/Gui
+game.screen         -
+game.gui            gui:Lnet/minecraft/client/gui/Gui;
+gui                 net/minecraft/client/gui/Gui
+gui.screen          screen:Lnet/minecraft/client/gui/screens/Screen;
+
+# It asks the language itself each time.
+i18n                -

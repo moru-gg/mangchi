@@ -1,0 +1,284 @@
+# Where we get into the game: our own name for a place, and Mojang's name for it. A member is written with what it
+# takes and gives, and belongs to the class before its dot. What a version doesn't have gets a "-".
+# places.py makes the tables of names out of this that the mod reads.
+
+# language
+options             net/minecraft/client/Options
+options.load        load()V
+options.language    languageCode:Ljava/lang/String;
+languages           net/minecraft/client/resources/language/LanguageManager
+languages.select    setSelected(Ljava/lang/String;)V
+language            net/minecraft/locale/Language
+client-language     net/minecraft/client/resources/language/ClientLanguage
+i18n                net/minecraft/client/resources/language/I18n
+
+# the game itself, and its files
+game                net/minecraft/client/Minecraft
+game.screen         screen:Lnet/minecraft/client/gui/screens/Screen;
+game.level          level:Lnet/minecraft/client/multiplayer/ClientLevel;
+game.connection     getConnection()Lnet/minecraft/client/multiplayer/ClientPacketListener;
+connection          net/minecraft/client/multiplayer/ClientPacketListener
+connection.players  getOnlinePlayers()Ljava/util/Collection;
+player-info         net/minecraft/client/multiplayer/PlayerInfo
+player-info.profile getProfile()Lcom/mojang/authlib/GameProfile;
+packs               net/minecraft/server/packs/resources/ReloadableResourceManager
+resources           net/minecraft/server/packs/resources/ResourceManager
+reader              net/minecraft/server/packs/resources/SimplePreparableReloadListener
+reader.prepare      prepare(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)Ljava/lang/Object;
+reader.apply        apply(Ljava/lang/Object;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V
+
+# texts
+font                net/minecraft/client/gui/Font
+splitter            net/minecraft/client/StringSplitter
+char-sequence       net/minecraft/util/FormattedCharSequence
+char-sequence.of      forward(Ljava/lang/String;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/util/FormattedCharSequence;
+char-sequence.joined  composite(Lnet/minecraft/util/FormattedCharSequence;Lnet/minecraft/util/FormattedCharSequence;)Lnet/minecraft/util/FormattedCharSequence;
+style               net/minecraft/network/chat/Style
+style.empty         EMPTY:Lnet/minecraft/network/chat/Style;
+style.underlined    withUnderlined(Ljava/lang/Boolean;)Lnet/minecraft/network/chat/Style;
+edit-box            net/minecraft/client/gui/components/EditBox
+edit-box.set        setValue(Ljava/lang/String;)V
+formatted           net/minecraft/network/chat/FormattedText
+formatted-1         net/minecraft/network/chat/FormattedText$1
+formatted-2         net/minecraft/network/chat/FormattedText$2
+formatted-3         net/minecraft/network/chat/FormattedText$3
+formatted-4         net/minecraft/network/chat/FormattedText$4
+component           net/minecraft/network/chat/Component
+component.contents  getContents()Lnet/minecraft/network/chat/ComponentContents;
+component.siblings  getSiblings()Ljava/util/List;
+component.literal   literal(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+mutable             net/minecraft/network/chat/MutableComponent
+mutable.style       withStyle(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
+format              net/minecraft/ChatFormatting
+format.of           getByCode(C)Lnet/minecraft/ChatFormatting;
+literal             net/minecraft/network/chat/contents/LiteralContents
+translatable        net/minecraft/network/chat/contents/TranslatableContents
+translatable.key    getKey()Ljava/lang/String;
+translatable.values getArgs()[Ljava/lang/Object;
+component-json      net/minecraft/network/chat/Component$Serializer
+component-codec     -
+plain               -
+splashes            net/minecraft/client/resources/SplashManager
+item                net/minecraft/world/item/ItemStack
+item.lines          getTooltipLines(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/TooltipFlag;)Ljava/util/List;
+
+# names in two languages: a component keeps the line it is drawn as, and in a tooltip there is room for both
+kept-component      net/minecraft/network/chat/MutableComponent
+component.ordered   getVisualOrderText()Lnet/minecraft/util/FormattedCharSequence;
+strings             net/minecraft/client/resources/language/I18n
+strings.get         get(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+tooltips            net/minecraft/client/gui/GuiGraphics
+screen-caller       -
+layout              net/minecraft/client/gui/screens/Screen
+layout.init         init()V
+# REI breaks the lines of a tooltip itself, and EMI makes those of a fluid before it draws them
+rei-tooltips        me/shedaniel/rei/impl/client/gui/ScreenOverlayImpl
+rei-tooltips.draw   renderTooltip
+emi-fluid           dev/emi/emi/api/stack/FluidEmiStack
+emi-fluid.tooltip   getTooltip
+
+# what somebody has written himself, and an advancement, which nobody has
+graphics            net/minecraft/client/gui/GuiGraphics
+edit-lines          net/minecraft/client/gui/components/MultiLineEditBox
+book-editor         net/minecraft/client/gui/screens/inventory/BookEditScreen
+sign-editor         net/minecraft/client/gui/screens/inventory/AbstractSignEditScreen
+sign                net/minecraft/client/renderer/blockentity/SignRenderer
+world-row           net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry
+server-row          net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$OnlineServerEntry
+box                 net/minecraft/client/gui/screens/inventory/AbstractContainerScreen
+box.labels          renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V
+chat-lines          net/minecraft/client/gui/components/ComponentRenderUtils
+chat-lines.wrap     wrapComponents(Lnet/minecraft/network/chat/FormattedText;ILnet/minecraft/client/gui/Font;)Ljava/util/List;
+anvil               net/minecraft/world/inventory/AnvilMenu
+anvil.name          setItemName(Ljava/lang/String;)Z
+sign-update         net/minecraft/network/protocol/game/ServerboundSignUpdatePacket
+book-update         net/minecraft/network/protocol/game/ServerboundEditBookPacket
+advancement         net/minecraft/advancements/DisplayInfo
+lan-row             net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$NetworkServerEntry
+
+# what somebody has called something: it comes in packets, from the world and out of a box to write in, and mods read
+# theirs as components
+edit-box.value      getValue()Ljava/lang/String;
+edit-lines.value    getValue()Ljava/lang/String;
+packet              net/minecraft/network/FriendlyByteBuf
+packet.read         readUtf(I)Ljava/lang/String;
+packet.write        writeUtf(Ljava/lang/String;I)Lnet/minecraft/network/FriendlyByteBuf;
+advancements        net/minecraft/network/protocol/game/ClientboundUpdateAdvancementsPacket
+advancements.read   <init>(Lnet/minecraft/network/FriendlyByteBuf;)V
+packet-names        net/minecraft/network/FriendlyByteBuf
+packet-names.read   readComponent()Lnet/minecraft/network/chat/Component;
+component-json.read     fromJson(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+component-json.lenient  fromJsonLenient(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+stream-codec        -
+stream-codec.map    -
+nbt                 net/minecraft/nbt/CompoundTag
+nbt.read            readNamedTagData(Lnet/minecraft/nbt/TagType;Ljava/lang/String;Ljava/io/DataInput;ILnet/minecraft/nbt/NbtAccounter;)Lnet/minecraft/nbt/Tag;
+nbt-any             net/minecraft/nbt/Tag
+nbt-string          net/minecraft/nbt/StringTag
+nbt-string.text     data:Ljava/lang/String;
+item.name           getHoverName()Lnet/minecraft/network/chat/Component;
+entity              net/minecraft/world/entity/Entity
+entity.called       getCustomName()Lnet/minecraft/network/chat/Component;
+pet                 net/minecraft/world/entity/OwnableEntity
+pet.owner           getOwnerUUID()Ljava/util/UUID;
+horse               -
+horse.owner         -
+sign-text           net/minecraft/world/level/block/entity/SignText
+sign-text.new       <init>([Lnet/minecraft/network/chat/Component;[Lnet/minecraft/network/chat/Component;Lnet/minecraft/world/item/DyeColor;Z)V
+sign-block          -
+sign-block.load     -
+sign-block.lines    -
+ftblibrary-snbt     dev/ftb/mods/ftblibrary/snbt/SNBTParser
+
+# a font of the player's: the game asks one thing after the other for a letter, and keeps what it has found
+fonts               net/minecraft/client/gui/font/FontManager
+fonts.all           fontSets:Ljava/util/Map;
+fonts.to-close      providersToClose:Ljava/util/List;
+font-set            net/minecraft/client/gui/font/FontSet
+font-set.letters    providers:Ljava/util/List;
+font-set.all-letters  -
+font-set.drawn      glyphs:Lnet/minecraft/client/gui/font/CodepointMap;
+font-set.widths     glyphInfos:Lnet/minecraft/client/gui/font/CodepointMap;
+letter-map          net/minecraft/client/gui/font/CodepointMap
+letter-map.clear    clear()V
+font-set.drawer     -
+font-set.pictures   textures:Ljava/util/List;
+font-drawer         -
+font-drawer.pictures  -
+font-picture        net/minecraft/client/gui/font/FontTexture
+font-picture.room   root:Lnet/minecraft/client/gui/font/FontTexture$Node;
+letters             com/mojang/blaze3d/font/GlyphProvider
+letters-if          -
+letters-if.letters  -
+letters-if.when     -
+font-letters        com/mojang/blaze3d/font/TrueTypeGlyphProvider
+font-file           net/minecraft/client/gui/font/providers/TrueTypeGlyphProviderDefinition
+font-file.read      load(Lnet/minecraft/server/packs/resources/ResourceManager;)Lcom/mojang/blaze3d/font/GlyphProvider;
+font-file-shift     net/minecraft/client/gui/font/providers/TrueTypeGlyphProviderDefinition$Shift
+window              com/mojang/blaze3d/platform/Window
+window.scale        getGuiScale()D
+
+# pictures
+textures            net/minecraft/client/renderer/texture/TextureManager
+textures.by-name    byPath:Ljava/util/Map;
+texture             net/minecraft/client/renderer/texture/AbstractTexture
+texture.release     releaseId()V
+texture-file        net/minecraft/client/renderer/texture/SimpleTexture$TextureImage
+preloaded-texture   net/minecraft/client/renderer/texture/PreloadedTexture
+dynamic-texture     net/minecraft/client/renderer/texture/DynamicTexture
+image               com/mojang/blaze3d/platform/NativeImage
+
+# our screen, and the keys
+keyboard            net/minecraft/client/KeyboardHandler
+keyboard.press      keyPress(JIIII)V
+mouse               net/minecraft/client/MouseHandler
+mouse.press         onPress(JIII)V
+screen              net/minecraft/client/gui/screens/Screen
+screen.draw         renderWithTooltip(Lnet/minecraft/client/gui/GuiGraphics;IIF)V
+renderer            net/minecraft/client/renderer/GameRenderer
+toasts              net/minecraft/client/gui/components/toasts/ToastComponent
+toasts.draw         render(Lnet/minecraft/client/gui/GuiGraphics;)V
+forge-button        net/minecraftforge/client/ConfigScreenHandler$ConfigScreenFactory
+title               net/minecraft/client/gui/screens/TitleScreen
+pause               net/minecraft/client/gui/screens/PauseScreen
+keys-screen         net/minecraft/client/gui/screens/controls/KeyBindsScreen
+keys-screen.waiting selectedKey:Lnet/minecraft/client/KeyMapping;
+options.keys        keyMappings:[Lnet/minecraft/client/KeyMapping;
+options.set-key     setKey(Lnet/minecraft/client/KeyMapping;Lcom/mojang/blaze3d/platform/InputConstants$Key;)V
+key                 net/minecraft/client/KeyMapping
+key.matches         matches(II)Z
+key.same            same(Lnet/minecraft/client/KeyMapping;)Z
+key.set             setKey(Lcom/mojang/blaze3d/platform/InputConstants$Key;)V
+key.name            getName()Ljava/lang/String;
+key.reset           resetMapping()V
+key.says            getTranslatedKeyMessage()Lnet/minecraft/network/chat/Component;
+key.none            isUnbound()Z
+key.now             key:Lcom/mojang/blaze3d/platform/InputConstants$Key;
+key-code            com/mojang/blaze3d/platform/InputConstants$Key
+key-code.kind       getType()Lcom/mojang/blaze3d/platform/InputConstants$Type;
+key-kind            com/mojang/blaze3d/platform/InputConstants$Type
+key-kind.of         getOrCreate(I)Lcom/mojang/blaze3d/platform/InputConstants$Key;
+
+# typing: a letter on its way to the screen, and the fields that write it. Of a field it is the method that puts a text
+# in the place of what is selected, the cursor, the other end of what is selected, what is in it all, the method a key
+# comes to, and what says whether it takes letters.
+keyboard.typed      charTyped(JII)V
+listener            net/minecraft/client/gui/components/events/GuiEventListener
+listener.typed      charTyped(CI)Z
+listener.pressed    keyPressed(III)Z
+holder              net/minecraft/client/gui/components/events/ContainerEventHandler
+holder.focused      getFocused()Lnet/minecraft/client/gui/components/events/GuiEventListener;
+widget              net/minecraft/client/gui/components/AbstractWidget
+widget.left         x:I
+widget.top          y:I
+widget.height       height:I
+edit-box.write      insertText(Ljava/lang/String;)V
+edit-box.cursor     cursorPos:I
+edit-box.mark       highlightPos:I
+edit-box.text       value:Ljava/lang/String;
+edit-box.pressed    keyPressed(III)Z
+edit-box.waiting    canConsumeInput()Z
+line-editor         net/minecraft/client/gui/font/TextFieldHelper
+line-editor.write   insertText(Ljava/lang/String;Ljava/lang/String;)V
+line-editor.cursor  cursorPos:I
+line-editor.mark    selectionPos:I
+line-editor.pressed keyPressed(I)Z
+text-area           net/minecraft/client/gui/components/MultilineTextField
+text-area.write     insertText(Ljava/lang/String;)V
+text-area.cursor    cursor:I
+text-area.mark      selectCursor:I
+text-area.text      value:Ljava/lang/String;
+text-area.pressed   keyPressed(I)Z
+book-editor.pressed keyPressed(III)Z
+# what draws them
+edit-box.format     -
+book-line           net/minecraft/client/gui/screens/inventory/BookEditScreen$LineInfo
+
+# searches: what the game finds things in by their names, what makes one of all names, and lists that ask each name
+suffix-array        net/minecraft/client/searchtree/SuffixArray
+search-trees        net/minecraft/client/searchtree/PlainTextSearchTree
+search-worlds       net/minecraft/client/gui/screens/worldselection/WorldSelectionList
+
+# mods
+ae2-guide           appeng/client/guidebook/Guide$ReloadListener
+ae2-guide-picture   appeng/client/guidebook/render/GuidePageTexture
+fancymenu-picture   de/keksuccino/fancymenu/util/resource/resources/texture/PngTexture
+fancymenu-old-picture  de/keksuccino/fancymenu/util/resource/resources/texture/SimpleTexture
+ftbquests-texts     dev/ftb/mods/ftbquests/util/TextUtils
+ftbquests-texts.parse  parseRawText
+ftbquests-book      dev/ftb/mods/ftbquests/client/ClientQuestFile
+ftbquests-quest     dev/ftb/mods/ftbquests/quest/Quest
+ftbquests-image     dev/ftb/mods/ftbquests/quest/ChapterImage
+ftbquests-image.hover  addHoverText
+ftbquests-editor    dev/ftb/mods/ftbquests/client/gui/MultilineTextEditorScreen
+ftbquests-crate     dev/ftb/mods/ftbquests/quest/loot/LootCrate
+ftbquests-table     dev/ftb/mods/ftbquests/quest/loot/RewardTable
+ftbquests-screen    dev/ftb/mods/ftbquests/client/gui/quests/QuestScreen
+ftblibrary-screens  dev/ftb/mods/ftblibrary/util/client/ClientUtils
+# these two have text fields of their own
+ftblibrary-box      dev/ftb/mods/ftblibrary/ui/TextBox
+ftblibrary-box.write   insertText
+ftblibrary-box.cursor  cursorPos
+ftblibrary-box.mark    highlightPos
+ftblibrary-box.text    text
+ftblibrary-box.pressed keyPressed
+ftblibrary-box.waiting isFocused
+rei-box             me/shedaniel/rei/impl/client/gui/widget/basewidgets/TextFieldWidget
+rei-box.write       addText
+rei-box.cursor      cursorPos
+rei-box.mark        highlightPos
+rei-box.text        text
+rei-box.waiting     focused
+guideme-guide       guideme/internal/GuideReloadListener
+guideme-picture     guideme/render/GuidePageTexture
+jade-names          snownee/jade/util/ModIdentification
+jade-names.forget   invalidateCache
+kubejs-texts        dev/latvian/mods/kubejs/bindings/TextWrapper
+kubejs-names        dev/latvian/mods/kubejs/client/LangEventJS
+patchouli-folder    vazkii/patchouli/client/book/BookContentExternalLoader
+patchouli-packs     vazkii/patchouli/client/book/BookContentResourceListenerLoader
+patchouli-books     vazkii/patchouli/client/book/ClientBookRegistry
+patchouli-pages     vazkii/patchouli/client/book/BookContentsBuilder
+patchouli-open-lines  vazkii/patchouli/client/book/gui/BookTextRenderer
+patchouli-book      vazkii/patchouli/common/book/Book
+theoneprobe-text    mcjty/theoneprobe/apiimpl/client/ElementTextRender

@@ -1,0 +1,31 @@
+like 1.20.1
+
+literal             net/minecraft/network/chat/contents/PlainTextContents$LiteralContents
+component-codec     net/minecraft/network/chat/ComponentSerialization
+plain               net/minecraft/network/chat/contents/PlainTextContents
+item.lines          getTooltipLines(Lnet/minecraft/world/item/Item$TooltipContext;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/TooltipFlag;)Ljava/util/List;
+keys-screen         net/minecraft/client/gui/screens/options/controls/KeyBindsScreen
+search-trees        net/minecraft/client/searchtree/SearchTree
+
+kubejs-texts        dev/latvian/mods/kubejs/plugin/builtin/wrapper/TextWrapper
+kubejs-names        dev/latvian/mods/kubejs/client/LangKubeEvent
+
+# what somebody has called something: strings go through a class of their own, and components through codecs
+packet              net/minecraft/network/Utf8String
+packet.read         read(Lio/netty/buffer/ByteBuf;I)Ljava/lang/String;
+packet.write        write(Lio/netty/buffer/ByteBuf;Ljava/lang/CharSequence;I)V
+advancements.read   <init>(Lnet/minecraft/network/RegistryFriendlyByteBuf;)V
+packet-names        -
+packet-names.read   -
+component-json.read     fromJson(Ljava/lang/String;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/network/chat/MutableComponent;
+component-json.lenient  fromJsonLenient(Ljava/lang/String;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/network/chat/MutableComponent;
+stream-codec        net/minecraft/network/codec/StreamCodec
+stream-codec.map    map(Ljava/util/function/Function;Ljava/util/function/Function;)Lnet/minecraft/network/codec/StreamCodec;
+nbt.read            readNamedTagData(Lnet/minecraft/nbt/TagType;Ljava/lang/String;Ljava/io/DataInput;Lnet/minecraft/nbt/NbtAccounter;)Lnet/minecraft/nbt/Tag;
+
+# a font of the player's: what letters come from may depend on the settings
+font-set.letters      activeProviders:Ljava/util/List;
+font-set.all-letters  allProviders:Ljava/util/List;
+letters-if            com/mojang/blaze3d/font/GlyphProvider$Conditional
+letters-if.letters    provider:Lcom/mojang/blaze3d/font/GlyphProvider;
+letters-if.when       filter:Lnet/minecraft/client/gui/font/FontOption$Filter;
