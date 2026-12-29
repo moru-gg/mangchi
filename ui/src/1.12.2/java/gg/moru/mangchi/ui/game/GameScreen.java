@@ -311,7 +311,8 @@ public class GameScreen extends GuiScreen implements Canvas, View {
         boolean isAlt = isAltKeyDown();
         overlay.key(OldKeys.toNew(key), isControl, isShiftKeyDown(), isAlt);
         // The later games tell of the letter on its own, whatever its key has done. Both together are how Windows says AltGr.
-        if ((!isControl || isAlt) && ChatAllowedCharacters.isAllowedCharacter(letter)) {
+        // 키 번호가 없으면 조합이 끝난 글자
+        if ((key == 0 || !isControl || isAlt) && ChatAllowedCharacters.isAllowedCharacter(letter)) {
             overlay.typed(letter);
         }
     }
