@@ -228,9 +228,11 @@ public class GameScreen extends Screen implements Canvas, View {
             return;
         }
         GameNow.pretend(game, behind);
+        GameNow.drawsBehind = true;
         try {
             action.run();
         } finally {
+            GameNow.drawsBehind = false;
             GameNow.pretend(game, this);
         }
     }

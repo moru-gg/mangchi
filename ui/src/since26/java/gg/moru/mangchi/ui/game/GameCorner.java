@@ -36,6 +36,8 @@ public final class GameCorner implements CornerButton, Button.OnPress {
     private final Button button = Button.builder(Component.empty(), this).bounds(0, 0, 20, 20).build();
     /** The screen it was drawn on in the last frame. */
     private Screen on;
+    /** 지난 프레임이 망치 화면에 가려져 있었는지 */
+    private boolean wasBehind;
 
     /** @param hasNews whether there is something for the player to take, which a dot says */
     public GameCorner(Runnable open, Supplier<String> label, BooleanSupplier hasNews) {
@@ -57,7 +59,9 @@ public final class GameCorner implements CornerButton, Button.OnPress {
         if (corner.begin(screen, screen.width, screen.height, width, now)) {
             look(screen);
         }
-        if (corner.looks(now, screen instanceof TitleScreen, true)) {
+        boolean isSeen = !wasBehind && !GameNow.drawsBehind;
+        wasBehind = GameNow.drawsBehind;
+        if (isSeen && corner.looks(now, screen instanceof TitleScreen, true)) {
             // This frame is not drawn yet. The game has the last one, and gives it as soon as the graphics card does.
             Screenshot.takeScreenshot(GameNow.window(game), last -> see(last, game.getWindow().getGuiScale()));
         }

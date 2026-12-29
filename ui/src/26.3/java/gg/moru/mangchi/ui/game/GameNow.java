@@ -15,6 +15,8 @@ final class GameNow {
     /** The buttons of the mouse, as SDL has them. */
     static final int LEFT = 1;
     private static final int RIGHT = 3;
+    /** 지금 그리는 화면이 망치 화면 뒤에 있는지 */
+    static boolean drawsBehind;
 
     private GameNow() {}
 

@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.state.gui.GuiRenderState;
 final class GameNow {
     /** The button of the mouse. */
     static final int LEFT = 0;
+    /** 지금 그리는 화면이 망치 화면 뒤에 있는지 */
+    static boolean drawsBehind;
 
     private GameNow() {}
 
