@@ -64,7 +64,7 @@ public final class Written {
             return;
         }
         Source source = Source.ofModpack(text);
-        if (Drawn.language() == Language.NONE || source.in(Drawn.language()) != null) {
+        if (source.isRow()) {
             new Origin.Text(text, source);
         }
     }

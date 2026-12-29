@@ -59,8 +59,8 @@ public final class GameLanguage {
             try {
                 Object language = files.load();
                 run(() -> {
-                    // The game may have read them itself by now, or others than these.
-                    if (files == LanguageFiles.last()) {
+                    // The game may have read them itself by now, or others than these, and what comes next is newer.
+                    if (files == LanguageFiles.last() && time == TIMES.get()) {
                         Original.replace(() -> LanguageFiles.give(language, reading), log);
                     }
                 });
@@ -144,6 +144,11 @@ public final class GameLanguage {
                 use(on);
             }
         });
+    }
+
+    /** Whether a language with these rows was read to show our translations. */
+    public static boolean isShown(Map<?, ?> rows) {
+        return Language.isShown(rows);
     }
 
     /** For who knows more rows than the files have: gets those of each language that is read, and gives all. */

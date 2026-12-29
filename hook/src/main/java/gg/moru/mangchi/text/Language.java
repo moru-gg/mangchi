@@ -10,6 +10,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * that the rows can go when the next language comes.
  */
 final class Language {
+    /** One that was read while nobody wants our translations has this row. */
+    private static final String OFF = "moru.off";
     private static final AtomicInteger COUNT = new AtomicInteger();
     static final Language NONE = new Language(Collections.emptyMap(), true);
 
@@ -17,6 +19,11 @@ final class Language {
     final int number = COUNT.addAndGet(4);
     /** Whether the texts in the code of mods are translated. That there are rows for them is known in any case. */
     final boolean hasCode;
+    /**
+     * Whether any of it is shown. What is read, sent or written meanwhile has to be known for ours all the same, or it would
+     * not be translated later, or somebody's own name would be.
+     */
+    final boolean isShown;
     private final Map<String, String> rows;
     /** What is in the files of the modpack, whichever mod reads them. */
     final Dictionary dictionary;
@@ -31,12 +38,22 @@ final class Language {
     Language(Map<String, String> rows, boolean hasCode, boolean hasFiles) {
         this.rows = rows;
         this.hasCode = hasCode;
-        dictionary = new Dictionary(hasFiles ? rows : Collections.emptyMap());
+        isShown = isShown(rows);
+        dictionary = new Dictionary(hasFiles ? rows : Collections.emptyMap(), isShown);
+    }
+
+    static boolean isShown(Map<?, ?> rows) {
+        return !rows.containsKey(OFF);
     }
 
     /** Null when there is nothing for it. */
     String get(String key) {
         return rows.get(key);
+    }
+
+    /** The same for who shows it. */
+    String shown(String key) {
+        return isShown ? get(key) : null;
     }
 
     Set<String> keys() {

@@ -31,7 +31,6 @@ public final class Edited {
     /** What English says for the texts that are changed, and which English that was. */
     private static Map<String, String> english = Collections.emptyMap();
     private static Object of;
-    private static volatile int times;
     private static volatile boolean isLooking;
     private static volatile boolean isBroken;
 
@@ -96,7 +95,6 @@ public final class Edited {
                 if (!own.equals(own(Original.usual()))) {
                     throw new IllegalStateException("something else is on than " + language.getClass());
                 }
-                times++;
                 all.show(own);
             }
         } catch (ReflectiveOperationException | RuntimeException problem) {
@@ -152,11 +150,6 @@ public final class Edited {
         return true;
     }
 
-    /** How often something was changed by hand since the start, for who has made something of what the texts said. */
-    public static int times() {
-        return times;
-    }
-
     /** What is changed by hand in the language that the player has. */
     static Map<String, String> own() throws ReflectiveOperationException {
         return own(Original.usual());
@@ -173,20 +166,6 @@ public final class Edited {
     /** What that language says without it. */
     static Map<String, String> under() throws ReflectiveOperationException {
         return under(rows(Original.usual()));
-    }
-
-    /** What was there for the texts that are changed by hand, by their keys. Whoever has an index of names still has those. */
-    public static Map<String, String> before() {
-        Map<String, String> before = new HashMap<>();
-        try {
-            Map<String, String> rows = translations == null ? Collections.emptyMap() : rows(Original.usual());
-            for (String key : own(rows).keySet()) {
-                before.put(key, under(rows).getOrDefault(key, ""));
-            }
-        } catch (ReflectiveOperationException unknown) {
-            // Then nothing is over it either.
-        }
-        return before;
     }
 
     /** What these rows are without those that are changed by hand. */

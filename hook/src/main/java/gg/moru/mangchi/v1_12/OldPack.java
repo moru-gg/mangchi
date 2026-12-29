@@ -3,6 +3,7 @@ package gg.moru.mangchi.v1_12;
 import gg.moru.mangchi.core.About;
 import gg.moru.mangchi.core.Pack;
 import gg.moru.mangchi.core.Supply;
+import gg.moru.mangchi.core.Switch;
 import gg.moru.mangchi.font.GameFonts;
 import gg.moru.mangchi.hook.Names;
 import gg.moru.mangchi.picture.GameTextures;
@@ -38,11 +39,11 @@ public final class OldPack implements InvocationHandler {
      * Those of all the others too. The game asks only once for what a pack may have a file, and a mod that has no
      * translation now may get one while the game runs.
      */
-    private final Set<Object> namespaces = new HashSet<>();
+    private final Set<Object> namespaces;
 
     private OldPack(Supply translations) {
         this.translations = translations;
-        namespaces.add(About.ID);
+        namespaces = new HashSet<>(translations.getNamespaces());
     }
 
     static void from(Supply translations) {
@@ -68,10 +69,6 @@ public final class OldPack implements InvocationHandler {
             Method namespaces = Members.method(type, "old-pack.namespaces");
             for (Object other : packs) {
                 ours.namespaces.addAll((Set<?>) namespaces.invoke(other));
-            }
-            Pack pack = translations.getPack();
-            if (pack != null) {
-                ours.namespaces.addAll(pack.getNamespaces());
             }
             Object game = GameLanguage.game();
             List<?> ofGame = (List<?>) Members.field(game.getClass(), "game.packs").get(game);
@@ -110,8 +107,9 @@ public final class OldPack implements InvocationHandler {
      * This Forge speaks nothing but English, on the first screen already. It belongs to no modpack, so its lines come
      * with us and not from where those of the mods are.
      */
-    private static InputStream ofForge(String location) {
-        return location.startsWith(FORGE) ? OldPack.class.getResourceAsStream("/gg/moru/mangchi/forge/" + location.substring(FORGE.length())) : null;
+    private InputStream ofForge(String location) {
+        return location.startsWith(FORGE) && translations.isOn(Switch.MORU)
+                ? OldPack.class.getResourceAsStream("/gg/moru/mangchi/forge/" + location.substring(FORGE.length())) : null;
     }
 
     /** {@code create:lang/ko_kr.lang} is {@code assets/create/lang/ko_kr.json}. */

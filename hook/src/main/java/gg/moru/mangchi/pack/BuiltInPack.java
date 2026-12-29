@@ -329,14 +329,9 @@ public final class BuiltInPack implements InvocationHandler {
     private Set<Object> namespaces(Method method, Object[] args) throws ReflectiveOperationException {
         Set<Object> all = namespaces;
         if (all == null) {
-            all = new HashSet<>();
-            all.add(About.ID);
+            all = new HashSet<>(translations.getNamespaces());
             for (Object other : others) {
                 all.addAll((Set<?>) method.invoke(other, args));
-            }
-            Pack pack = translations.getPack();
-            if (pack != null) {
-                all.addAll(pack.getNamespaces());
             }
             namespaces = all;
         }

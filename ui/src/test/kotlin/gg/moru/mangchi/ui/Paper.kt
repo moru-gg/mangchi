@@ -17,7 +17,10 @@ internal class Paper(private val across: Int, private val down: Int, private val
     private val sheet = IntArray(Canvas.SHEET * Canvas.SHEET)
     private val pixels = FloatArray(across * down * 3)
     private val background = IntArray(across * down)
+    data class Writing(val text: String, val x: Float, val y: Float, val color: Int)
+    var where = Canvas.Place.PAUSE
     var drawn: List<Spot> = emptyList()
+    val writing = ArrayList<Writing>()
     var isHeld = false
     var isClosed = false
     var copied = ""
@@ -45,9 +48,10 @@ internal class Paper(private val across: Int, private val down: Int, private val
         quads = 0
         gameLines = 0
         texts.clear()
+        writing.clear()
     }
 
-    override fun place() = Canvas.Place.PAUSE
+    override fun place() = where
     override fun pixelsAcross() = across
     override fun pixelsDown() = down
     override fun gameScale() = scale
@@ -103,6 +107,7 @@ internal class Paper(private val across: Int, private val down: Int, private val
 
     override fun gameTextWidth(line: String) = ceil(font.getStringBounds(line, context).width).toFloat()
     override fun gameText(line: String, x: Float, y: Float, scale: Float, color: Int, left: Int, top: Int, right: Int, bottom: Int) {
+        writing += Writing(line, x, y, color)
         gameLines++
         texts += line
         val width = gameTextWidth(line).toInt() + 2

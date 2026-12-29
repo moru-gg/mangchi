@@ -3,16 +3,17 @@ package gg.moru.mangchi.search;
 import gg.moru.mangchi.core.Log;
 import gg.moru.mangchi.core.Supply;
 import gg.moru.mangchi.hook.Names;
-import gg.moru.mangchi.text.Edited;
 import gg.moru.mangchi.text.GameLanguage;
 import gg.moru.mangchi.text.LanguageFiles;
 import gg.moru.mangchi.text.Original;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -38,9 +39,12 @@ public final class Search {
     private static volatile Typed last;
     /** A name that JEI looks for itself, to find the thing it has already. */
     private static volatile String known;
-    /** The language the dictionary is for, and the dictionary once it is made. */
+    /** The language the dictionary is for with its code, and the dictionary once it is made. */
     private static volatile Object of;
+    private static String code;
     private static volatile Dictionary dictionary;
+    /** What was called something else in this language since the game is up, by keys, with a line for each. Only beside the game. */
+    private static final Map<String, String> BEFORE = new HashMap<>();
 
     private Search() {}
 
@@ -157,7 +161,12 @@ public final class Search {
                 return false;
             }
             String english = asked.isLatin ? english(name) : null;
-            return asked.in(name) || english != null && asked.inBare(english);
+            if (asked.in(name) || english != null && asked.inBare(english)) {
+                return true;
+            }
+            Dictionary dictionary = dictionary();
+            String now = dictionary == null ? null : dictionary.now(name);
+            return now != null && asked.in(now);
         } catch (RuntimeException problem) {
             stop(problem);
             return false;
@@ -285,31 +294,42 @@ public final class Search {
         return dictionary;
     }
 
+    @SuppressWarnings("unchecked")
     private static synchronized void read(Object on) {
         if (on == of) {
             return;
         }
-        of = on;
-        dictionary = null;
+        Object before = of;
         String code = language.get();
+        boolean isAnother = !(before instanceof Function) || !Objects.equals(code, Search.code);
+        of = on;
+        Search.code = code;
+        dictionary = null;
         if (!(on instanceof Function) || code != null && code.startsWith("en_")) {
             return;
         }
         GameLanguage.beside(() -> {
-            // Whoever changes one text after the other has another one by now.
-            if (of != on) {
-                return;
-            }
             try {
                 long start = System.nanoTime();
                 Map<?, ?> english = LanguageFiles.englishRows();
-                @SuppressWarnings("unchecked")
-                Dictionary made = Dictionary.of(english, (Function<String, ?>) on);
-                // An index that was made before he changed a name has it as it was.
-                Edited.before().forEach((key, text) -> {
+                Function<String, ?> shown = (Function<String, ?>) on;
+                if (isAnother) {
+                    BEFORE.clear();
+                } else {
+                    remember(english, (Function<String, ?>) before, shown);
+                }
+                // Whoever changes one text after the other has another one by now.
+                if (of != on) {
+                    return;
+                }
+                Dictionary made = Dictionary.of(english, shown);
+                BEFORE.forEach((key, names) -> {
                     Object name = english.get(key);
-                    if (name != null) {
-                        made.add(text, (String) name);
+                    Object now = shown.apply(key);
+                    if (name instanceof String && now instanceof String) {
+                        for (String known : names.split("\n")) {
+                            made.rename(known, (String) now, (String) name);
+                        }
                     }
                 });
                 if (of == on) {
@@ -320,6 +340,17 @@ public final class Search {
                 log.warn("nothing is found by its English name", problem);
             }
         });
+    }
+
+    /** An index that was made before has things as they were called then. */
+    private static void remember(Map<?, ?> english, Function<String, ?> before, Function<String, ?> now) {
+        for (Object row : english.keySet()) {
+            String key = (String) row;
+            Object name = before.apply(key);
+            if (name instanceof String && !name.equals(now.apply(key)) && Dictionary.isName((String) name)) {
+                BEFORE.merge(key, (String) name, Dictionary::both);
+            }
+        }
     }
 
     private static void stop(RuntimeException problem) {

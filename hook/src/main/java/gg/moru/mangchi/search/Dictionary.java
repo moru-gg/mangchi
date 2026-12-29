@@ -35,6 +35,8 @@ final class Dictionary {
     private final Map<Character, List<Shape>> shapes = new HashMap<>();
     /** Those that somebody has asked for. */
     private final Map<String, String> made = new ConcurrentHashMap<>();
+    /** What was called something else a while ago is called this now, by what it was called. */
+    private final Map<String, String> renamed = new HashMap<>();
 
     private Dictionary(int rows) {
         words = new HashMap<>(rows);
@@ -55,9 +57,34 @@ final class Dictionary {
         return dictionary;
     }
 
-    void add(String shown, String english) {
-        if (shown.isEmpty() || shown.length() > LONGEST || english.length() > 2 * LONGEST || shown.equals(english)
-                || shown.indexOf('\n') >= 0 || english.indexOf('\n') >= 0) {
+    /** Whether it can be what something is called. */
+    static boolean isName(String text) {
+        return !text.isEmpty() && text.length() <= LONGEST && text.indexOf('\n') < 0;
+    }
+
+    /** @param before what something was called that is {@code shown} now: an index that was made then has it like that */
+    void rename(String before, String shown, String english) {
+        add(before, english);
+        if (!before.equals(shown) && isName(shown)) {
+            renamed.merge(small(before), shown, Dictionary::both);
+        }
+    }
+
+    /** Two names stand on a line each. Null for what is called as it was. */
+    String now(String name) {
+        return renamed.isEmpty() ? null : renamed.get(small(name));
+    }
+
+    boolean hasRenamed() {
+        return !renamed.isEmpty();
+    }
+
+    static String both(String known, String other) {
+        return (OR + known + OR).contains(OR + other + OR) ? known : known + OR + other;
+    }
+
+    private void add(String shown, String english) {
+        if (!isName(shown) || english.length() > 2 * LONGEST || shown.equals(english) || english.indexOf('\n') >= 0) {
             return;
         }
         if (shown.indexOf('%') >= 0) {
@@ -67,8 +94,7 @@ final class Dictionary {
             }
             return;
         }
-        words.merge(small(shown), Typed.bare(plain(english)), (known, other) ->
-                (OR + known + OR).contains(OR + other + OR) ? known : known + OR + other);
+        words.merge(small(shown), Typed.bare(plain(english)), Dictionary::both);
     }
 
     /** As names are compared: in small letters, and without colors. */

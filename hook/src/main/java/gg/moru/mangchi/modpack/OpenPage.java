@@ -1,8 +1,8 @@
 package gg.moru.mangchi.modpack;
 
 import gg.moru.mangchi.text.Drawn;
-import gg.moru.mangchi.text.Edited;
 import gg.moru.mangchi.text.GameLanguage;
+import gg.moru.mangchi.text.Original;
 import java.lang.reflect.Constructor;
 import java.util.regex.Pattern;
 import org.objectweb.asm.Opcodes;
@@ -18,8 +18,8 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Patchouli lays out the lines of a page once, when it is opened. An open one would so stay in its language while the
- * original is shown, and as it was when somebody changes a text of it by hand. Here lines remember what they were made of,
- * and those made of the same in the other language are drawn, and clicked at, for as long as that is the one to show.
+ * original is shown, and as it was when its texts become others. Here lines remember what they were made of, and those made
+ * of the same in the other language are drawn, and clicked at, for as long as that is the one to show.
  */
 public final class OpenPage {
     private static final String OBJECT = "Ljava/lang/Object;";
@@ -94,9 +94,9 @@ public final class OpenPage {
         return null;
     }
 
-    /** Another number for the original, and with each text that is changed by hand. */
+    /** Another number for the original, and each time that the player's language has become another. */
     private static int language() {
-        return 2 * Edited.times() + (Drawn.isOriginal() ? 1 : 0);
+        return 2 * Original.times() + (Drawn.isOriginal() ? 1 : 0);
     }
 
     // Called by Patchouli, on the game's thread.

@@ -254,6 +254,8 @@ internal class Join(private val installed: Installed, private val language: Stri
         const val ONE_WORD = "moru.word."
         /** Says of two texts, with a break between them, that a sign has them one below the other. */
         const val ON_SIGN = "moru.sign."
+        /** Says that nobody wants to see any of these now. */
+        const val OFF = "moru.off"
         /** Says that a translation leaves a new name by a modpack in English. Without one we do that too. */
         const val SAME = "${About.ID}.same."
     }

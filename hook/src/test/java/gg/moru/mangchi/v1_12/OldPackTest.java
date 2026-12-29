@@ -43,7 +43,7 @@ class OldPackTest {
         mod = new OneMod(folder, "1.12.2", "worldbook", "mcmod.info", "[{\"modid\":\"worldbook\",\"name\":\"World Book\"}]",
                 "moru.worldbook.76bfc1a89851ad73", "검색:");
         OldPack.from(mod.translations);
-        assertEquals("[mangchi, minecraft, worldbook]", game.run("SimpleReloadableResourceManager packs = new SimpleReloadableResourceManager();"
+        assertEquals("[mangchi, mangchi-off, minecraft, worldbook]", game.run("SimpleReloadableResourceManager packs = new SimpleReloadableResourceManager();"
                 + "packs.func_110541_a(Minecraft.ONLY.field_110449_ao); return packs.names;"));
     }
 }

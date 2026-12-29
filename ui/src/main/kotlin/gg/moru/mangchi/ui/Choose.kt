@@ -51,13 +51,14 @@ internal class Choose(
 
     override val note
         get() = when {
+            !shown.isOn -> words.moruOff
             choosing.isChanging -> words.changing
             choosing.hasFailed -> words.notReceived
             choosing.isOffline -> words.offline
             choosing.areBooksLate -> words.booksLater
             else -> words.atOnce
         }
-    override val noteColor get() = if (!choosing.isChanging && (choosing.hasFailed || choosing.isOffline)) Color.WARN else Color.SUBTLE
+    override val noteColor get() = if (!shown.isOn || !choosing.isChanging && (choosing.hasFailed || choosing.isOffline)) Color.WARN else Color.SUBTLE
 
     override fun width(m: Measures) = m.workAcross
 
@@ -89,11 +90,12 @@ internal class Choose(
         val text = top + edge + middle(tall, m.meta.line)
         var at = x + edge
         for ((i, name) in names.withIndex()) {
-            val isOver = c.isOver(at, top + edge, widths[i], tall)
+            val enabled = shown.isOn || i < 2
+            val isOver = enabled && c.isOver(at, top + edge, widths[i], tall)
             if (i == HERE) c.painter.panel(at, top + edge, widths[i], tall, m.roundInside - m.line.toInt(), Color.SURFACE_2)
-            val end = c.text(name, at + pad, text, m.meta, if (i == HERE || isOver) Color.TEXT else Color.MUTED, isStrong = true)
+            val end = c.text(name, at + pad, text, m.meta, if (!enabled) Color.FAINT else if (i == HERE || isOver) Color.TEXT else Color.MUTED, isStrong = true)
             if (i == HERE) c.text(count, round(end) + m.px(2), text, m.meta, Color.CREAM, isStrong = true)
-            if (c.isClicked(at, top + edge, widths[i], tall)) {
+            if (enabled && c.isClicked(at, top + edge, widths[i], tall)) {
                 when (i) {
                     0 -> home()
                     2, 3 -> say(i == 2, thing())
@@ -108,6 +110,7 @@ internal class Choose(
 
     override fun content(c: Controls, x: Float, y: Float, width: Float, height: Float) {
         shown.look()
+        if (!shown.isOn) return moruOff(c, words, x, y, width, height, shown::enable)
         val left = c.m.list
         mods(c, x, y, left - c.m.line, height)
         c.painter.fill(x + left - c.m.line, y, c.m.line, height, Color.LINE_SOFT)

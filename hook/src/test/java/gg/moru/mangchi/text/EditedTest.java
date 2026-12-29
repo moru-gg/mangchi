@@ -25,6 +25,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /** Texts that a player has changed by hand, in a game with one mod, a quest and a text in code. */
 class EditedTest {
@@ -119,14 +121,19 @@ class EditedTest {
         Search.show(true);
         readAndWait();
         game.until(() -> Search.contains("톱니바퀴", "cog"));
-        assertTrue(Search.contains("톱니", "cog"));
+        game.put("item.create.cog", "Cog", "톱니", "기어");
+        game.until(() -> Search.contains("기어", "cog"));
+        assertTrue(Search.contains("톱니바퀴", "cog"));
+        assertTrue(Search.contains("톱니바퀴", "기어"));
         assertFalse(Search.contains("이름", "cog"));
     }
 
-    @Test
-    void turnedOffTheTranslationIsBackAndTheTextsWait() throws Exception {
+    /** Whether he turns off this alone, or all that is not from the mods. */
+    @ParameterizedTest
+    @EnumSource(value = Switch.class, names = {"TRANSLATOR", "MORU"})
+    void turnedOffTheTranslationIsBackAndTheTextsWait(Switch one) throws Exception {
         readAndWait();
-        game.translations.turn(Switch.TRANSLATOR, false);
+        game.translations.turn(one, false);
         Edited.turn();
         assertEquals("톱니", game.says("item.create.cog"));
         assertEquals("열차 하나만", game.says(CODE));
@@ -135,7 +142,7 @@ class EditedTest {
         game.read();
         assertEquals("톱니", game.says("item.create.cog"));
 
-        game.translations.turn(Switch.TRANSLATOR, true);
+        game.translations.turn(one, true);
         Edited.turn();
         game.until(() -> game.says("item.create.cog").equals("톱니바퀴"));
         assertEquals("열차 한 대만", game.says(CODE));

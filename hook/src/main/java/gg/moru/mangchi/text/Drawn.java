@@ -172,8 +172,7 @@ public final class Drawn {
     /** Whether {@code text} would be translated somewhere, because it says what the modpack or the code of a mod says. */
     static boolean isOurs(String text) {
         Language on = language;
-        return on.get(Source.OF_MODPACK + SourceHash.hex(text)) != null || on.dictionary.shown(text) != text
-                || Heard.in(on).knows(text);
+        return on.get(Source.OF_MODPACK + SourceHash.hex(text)) != null || on.dictionary.knows(text) || Heard.in(on).knows(text);
     }
 
     /**
@@ -184,7 +183,7 @@ public final class Drawn {
         if (!isUp || !isLooking()) {
             return null;
         }
-        return language.dictionary.shown(string) == string || isOfOwn(string) ? null : new Origin.Found(string);
+        return !language.dictionary.knows(string) || isOfOwn(string) ? null : new Origin.Found(string);
     }
 
     /** The translation of a text a file of the modpack has, such as a quest, for those who take texts apart. */

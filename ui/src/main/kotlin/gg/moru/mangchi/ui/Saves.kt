@@ -4,6 +4,7 @@ import gg.moru.mangchi.core.EditChange
 import gg.moru.mangchi.core.Translator
 import gg.moru.mangchi.core.Saved
 import gg.moru.mangchi.core.Supply
+import gg.moru.mangchi.core.Switch
 import java.nio.file.Files
 import java.nio.file.Path
 import java.text.SimpleDateFormat
@@ -36,8 +37,8 @@ internal class Saves(
     override val title get() = words.saves
     override val backLabel get() = words.textList
     override val isAvailable get() = available()
-    override val hint get() = message ?: ""
-    override val note get() = words.changedTexts(edits.all.size)
+    override val hint get() = if (supply.isOn(Switch.MORU)) message ?: "" else null
+    override val note get() = if (supply.isOn(Switch.MORU)) words.changedTexts(edits.all.size) else ""
 
     private fun refresh() { read.begin(CompletableFuture.supplyAsync { Result(edits.saves) }) }
 
@@ -107,6 +108,7 @@ internal class Saves(
 
     override fun content(c: Controls, x: Float, y: Float, width: Float, height: Float) {
         if (!isAvailable) return
+        if (!supply.isOn(Switch.MORU)) return moruOff(c, words, x, y, width, height) { supply.turn(Switch.MORU, true) }
         if (read.take()) {
             val result = read.value
             if (read.problem == null && result != null) {

@@ -46,7 +46,7 @@ final class Source {
         if (this.language != language.number) {
             String row = language.get(key);
             isRow = row != null;
-            shown = language.hasCode || key.startsWith(OF_MODPACK) ? row : null;
+            shown = language.isShown && (language.hasCode || key.startsWith(OF_MODPACK)) ? row : null;
             this.language = language.number;
         }
     }
@@ -56,7 +56,7 @@ final class Source {
      * that make the value of a name in their code, as in {@code Common Bounty}.
      */
     String with(Language language, String string) {
-        return language.hasCode ? language.get(key(mod, string)) : null;
+        return language.hasCode ? language.shown(key(mod, string)) : null;
     }
 
     /**

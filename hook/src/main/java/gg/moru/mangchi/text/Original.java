@@ -21,6 +21,7 @@ public final class Original {
 
     /** What was on before; null when nothing has to come back. Changed only on the game's thread. */
     private static volatile Object before;
+    private static volatile int times;
 
     private Original() {}
 
@@ -40,7 +41,11 @@ public final class Original {
     static void replace(Runnable reading, Log log) {
         Object last = before == null ? GameLanguage.on() : before;
         reading.run();
+        times++;
         Object now = GameLanguage.on();
+        if (!(now instanceof Rows)) {
+            forgetNames(now, log);
+        }
         if (last == null || last.getClass() == now.getClass()) {
             return;
         }
@@ -81,6 +86,14 @@ public final class Original {
         thread.start();
     }
 
+    /**
+     * How often the player's language has become another one while the game went on, for who has made something of what the
+     * texts said.
+     */
+    public static int times() {
+        return times;
+    }
+
     /** The language the player has, whether he looks at the original now or not. */
     public static Object usual() {
         Object last = before;
@@ -103,6 +116,7 @@ public final class Original {
 
     /** The player's language is like the one he has, but for some rows. While he looks at the original, it comes after that. */
     static void change(Object language, Log log) {
+        times++;
         if (before == null) {
             use(language, log);
         } else {

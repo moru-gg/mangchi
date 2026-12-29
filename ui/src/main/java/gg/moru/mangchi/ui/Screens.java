@@ -2,6 +2,7 @@ package gg.moru.mangchi.ui;
 
 import gg.moru.mangchi.core.Game;
 import gg.moru.mangchi.core.Supply;
+import gg.moru.mangchi.core.Switch;
 import gg.moru.mangchi.core.Translator;
 import java.io.IOException;
 import java.util.BitSet;
@@ -85,8 +86,22 @@ public final class Screens {
             editing.close();
             return;
         }
+        if (open != null) {
+            return;
+        }
+        if (!translations.isOn(Switch.MORU)) {
+            if (faces == null) {
+                faces = Typefaces.Companion.load();
+            }
+            open = Pages.Companion.open(faces, translations, game, hotkey, editKey, null, () -> {
+                open = null;
+                over = null;
+            });
+            lay(open);
+            return;
+        }
         Translator translator = translations.getTranslator();
-        if (translator == null || open != null) {
+        if (translator == null) {
             return;
         }
         if (faces == null) {
@@ -259,7 +274,10 @@ public final class Screens {
 
     /** @param open what the button does */
     public CornerButton corner(Runnable open) throws ReflectiveOperationException, IOException {
-        Supplier<String> label = () -> Words.Companion.of(translations.getLanguage()).getCorner();
+        Supplier<String> label = () -> {
+            Words words = Words.Companion.of(translations.getLanguage());
+            return translations.isOn(Switch.MORU) ? words.getCorner() : words.getCornerOff();
+        };
         BooleanSupplier hasNews = translations::hasNews;
         return (CornerButton) GameSide.define("GameCorner", version(), names, loader)
                 .getConstructor(Runnable.class, Supplier.class, BooleanSupplier.class).newInstance(open, label, hasNews);

@@ -8,6 +8,7 @@ import gg.moru.mangchi.core.Overview
 import gg.moru.mangchi.core.Part
 import gg.moru.mangchi.core.Purpose
 import gg.moru.mangchi.core.Supply
+import gg.moru.mangchi.core.Switch
 import gg.moru.mangchi.core.Translation
 import java.nio.file.Files
 import java.nio.file.Path
@@ -57,6 +58,9 @@ internal class Shown(private val supply: Supply, private val game: Path, val cho
     var translation: Translation? = null
         private set
     private var isTranslationKnown = false
+
+    val isOn get() = supply.isOn(Switch.MORU)
+    fun enable() = supply.turn(Switch.MORU, true)
 
     /** Once for each frame. Another translation makes all of this anew. */
     fun look() {

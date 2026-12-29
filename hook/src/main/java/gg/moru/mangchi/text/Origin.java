@@ -261,7 +261,7 @@ abstract class Origin extends WeakReference<Object> {
         }
 
         private static String row(Language language, String line) {
-            return language.get(Source.OF_MODPACK + SourceHash.hex(line));
+            return language.shown(Source.OF_MODPACK + SourceHash.hex(line));
         }
     }
 

@@ -66,5 +66,7 @@ class ScriptRewriterTest {
         assertEquals("마법의 흙", language.get("block.kubejs.soil"));
         assertEquals("모드팩이 지은 이름", language.get("block.kubejs.named"));
         assertEquals("Magical Soil", language.get("block.other.soil"));
+        rows.put("moru.off", "off");
+        assertEquals("Magical Soil", GameLanguage.read(rows).get("block.kubejs.soil"));
     }
 }

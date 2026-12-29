@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -77,7 +78,7 @@ class SearchRewriterTest {
     private StandIn creative() {
         StandIn game = with("net.minecraft.client.searchtree");
         game.add(SEARCHTREE + "SuffixArray", ARRAY);
-        game.add(SEARCHTREE + "PlainTextSearchTree", "private final SuffixArray names;"
+        game.add(SEARCHTREE + "PlainTextSearchTree", "private final SuffixArray names; public static PlainTextSearchTree kept;"
                 + " private PlainTextSearchTree(SuffixArray names) { this.names = names; }"
                 + " public static PlainTextSearchTree create(List<ItemStack> all) { SuffixArray names = new SuffixArray();"
                 + "  for (ItemStack item : all) for (String line : item.lines) names.add(item, line);"
@@ -104,6 +105,28 @@ class SearchRewriterTest {
         // The first letters of what is said about an item are not those of its name.
         assertEquals("[철 검]", found(game, "도구"));
         assertEquals("[]", found(game, "ㄷㄱㅁㅇ"));
+    }
+
+    /** The index stays for as long as somebody is in a world, and what it has may be called something else by then. */
+    @Test
+    void aThingIsFoundByWhatItWasCalledAndByWhatItIsCalledNow() throws Exception {
+        StandIn game = creative();
+        waitForEnglish();
+        game.run("PlainTextSearchTree.kept = PlainTextSearchTree.create(" + THINGS + "); return null;");
+        Map<String, String> korean = new HashMap<>();
+        korean.put("item.0", "Diamond");
+        korean.put("item.2", "금강석 검");
+        korean.put("item.4", "철 검");
+        GameLanguage.use((Function<String, String>) korean::get);
+        for (int i = 0; i < 1000 && !Search.contains("다이아몬드 검", "금강석"); i++) {
+            Thread.sleep(10);
+        }
+        String kept = "return PlainTextSearchTree.kept.search(\"%s\");";
+        assertEquals("[다이아몬드, 다이아몬드 검]", game.run(String.format(kept, "diam")));
+        assertEquals("[다이아몬드, 다이아몬드 검]", game.run(String.format(kept, "다이아")));
+        assertEquals("[다이아몬드 검]", game.run(String.format(kept, "금강석")));
+        assertEquals("[다이아몬드 검]", game.run(String.format(kept, "ㄱㄱㅅ")));
+        assertEquals("[다이아몬드 검, 철 검]", game.run(String.format(kept, "sword")));
     }
 
     @Test

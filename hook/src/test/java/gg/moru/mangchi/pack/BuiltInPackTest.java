@@ -321,7 +321,7 @@ class BuiltInPackTest {
         });
         assertEquals(Collections.singletonList("create:lang/ko_kr.json {\"shaft\":\"축\"}"), listed);
         // Also for mods that get a translation only later, and for what is in none of these packs.
-        assertEquals(new HashSet<>(Arrays.asList("theirs", "create", About.ID)), ours.d(Type.CLIENT_RESOURCES));
+        assertEquals(new HashSet<>(Arrays.asList("theirs", "create", About.ID, About.ID + "-off")), ours.d(Type.CLIENT_RESOURCES));
         assertEquals(Collections.emptySet(), ours.d(Type.SERVER_DATA));
 
         NewPack newer = (NewPack) BuiltInPack.among(fresh).get(1);
@@ -343,7 +343,7 @@ class BuiltInPackTest {
                 Arrays.asList("vanilla", "file/of the modpack", "fabric", About.ID, "file/mine.zip"),
                 among.stream().map(pack -> ((OldPack) pack).f()).collect(Collectors.toList()));
         // The first translation of any of them may come while the game runs.
-        assertEquals(new HashSet<>(Arrays.asList("theirs", "later", "mine", "create", About.ID)), ((OldPack) among.get(3)).d(Type.CLIENT_RESOURCES));
+        assertEquals(new HashSet<>(Arrays.asList("theirs", "later", "mine", "create", About.ID, About.ID + "-off")), ((OldPack) among.get(3)).d(Type.CLIENT_RESOURCES));
     }
 
     /** They only have the name of their file then, and a mod may load some of its own from another folder. */

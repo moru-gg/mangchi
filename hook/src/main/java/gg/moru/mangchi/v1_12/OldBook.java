@@ -126,12 +126,12 @@ public final class OldBook {
             String now = line.shown;
             if (line.text != null) {
                 now = now(keeper, line);
-            } else if (OldRows.isOriginal()) {
+            } else {
                 for (Line part : line.parts) {
                     int at = find(now, part.shown);
                     now = at < 0 ? now : now.substring(0, at) + now(keeper, part) + now.substring(at + part.shown.length());
                 }
-                now = OldRows.parts(now);
+                now = OldRows.isOriginal() ? OldRows.parts(now) : now;
             }
             keeper.getClass().getMethod(SET, String.class).invoke(keeper, now);
             synchronized (OldBook.class) {

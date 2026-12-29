@@ -3,6 +3,7 @@ package gg.moru.mangchi.ui
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.round
 
 /** A result is taken only after it has arrived, on the next frame. */
@@ -34,11 +35,11 @@ internal class Later<T>(future: CompletableFuture<T>? = null) {
     }
 }
 
-internal abstract class WorkPage(protected val words: Words, private val home: () -> Unit) : Page() {
+internal abstract class WorkPage(protected val words: Words, private val home: () -> Unit, private val wide: Boolean = false) : Page() {
     override val isLarge get() = true
     override val backLabel get() = words.settings
-    override fun width(m: Measures) = m.workAcross
-    override fun height(m: Measures) = m.workDown - m.bar - m.foot - 2 * m.line
+    override fun width(m: Measures) = if (wide) min(m.px(568), m.across - m.px(16)) else m.workAcross
+    override fun height(m: Measures) = (if (wide) min(m.px(304), m.down - m.px(14)) else m.workDown) - m.bar - m.foot - 2 * m.line
     override fun back() = home()
 }
 
@@ -50,6 +51,16 @@ internal fun status(c: Controls, text: String, x: Float, y: Float, width: Float,
         c.text(line, x + middle(width, c.painter.width(line, m.body)), top, m.body, color)
         top += m.body.line
     }
+}
+
+internal fun moruOff(c: Controls, words: Words, x: Float, y: Float, width: Float, height: Float, enable: () -> Unit) {
+    val m = c.m
+    val tall = m.head.line + m.px(4) + m.meta.line + m.px(8) + m.button
+    val top = y + middle(height, tall)
+    c.text(words.moruOff, x + middle(width, c.painter.width(words.moruOff, m.head, true)), top, m.head, Color.WARN, true)
+    c.text(words.modsOnly, x + middle(width, c.painter.width(words.modsOnly, m.meta)), top + m.head.line + m.px(4), m.meta, Color.MUTED)
+    val button = c.buttonWidth(words.enableMoru, null, 5f, m.body)
+    if (c.button(words.enableMoru, null, x + middle(width, button), top + tall - m.button, Dress.SAGE, 5f, m.button, m.body)) c.last = enable
 }
 
 /** A value is committed once, when the pointer lets go. */

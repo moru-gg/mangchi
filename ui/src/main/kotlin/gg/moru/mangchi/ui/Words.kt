@@ -19,6 +19,10 @@ internal interface Words {
 
     /** On the button in a corner of the title screen. */
     val corner: String
+    val cornerOff: String
+    val moruOff: String
+    val modsOnly: String
+    val enableMoru: String
 
     // Around every page.
     val home: String
@@ -232,6 +236,10 @@ private fun number(value: Int) = Words.number(value)
 private object Korean : Words {
     override val us = "망치"
     override val corner = "번역 설정"
+    override val cornerOff = "번역 꺼짐"
+    override val moruOff = "모루 번역 꺼짐"
+    override val modsOnly = "모드에 포함된 한국어만 표시"
+    override val enableMoru = "켜기"
 
     override val home = "처음"
     override val keys = "짧게 열기 · 길게 원문"
@@ -367,6 +375,7 @@ private object Korean : Words {
     }
 
     override fun switch(switch: Switch) = when (switch) {
+        Switch.MORU -> "모루 번역"
         Switch.UPDATES -> "새 번역 자동으로 받기"
         Switch.CODE -> "모드 코드 속 글자도 번역"
         Switch.QUESTS -> "퀘스트 번역"
@@ -382,6 +391,7 @@ private object Korean : Words {
 
     override val translating = "번역"
     override fun about(switch: Switch) = when (switch) {
+        Switch.MORU -> "끄면 모드에 포함된 한국어만 표시"
         Switch.SEARCH -> "diamond, ㄷㅇㅇㅁㄷ → 다이아몬드"
         Switch.TYPING -> "한글이 조합되는 대로 보여요"
         else -> null
@@ -510,6 +520,10 @@ private object Korean : Words {
 private object English : Words {
     override val us = "Mangchi"
     override val corner = "Translations"
+    override val cornerOff = "Translations off"
+    override val moruOff = "moru translations off"
+    override val modsOnly = "Mod-provided translations only"
+    override val enableMoru = "Enable"
 
     override val home = "Home"
     override val keys = "Tap to open · hold for English"
@@ -637,6 +651,7 @@ private object English : Words {
     }
 
     override fun switch(switch: Switch) = when (switch) {
+        Switch.MORU -> "moru translations"
         Switch.UPDATES -> "Get new translations automatically"
         Switch.CODE -> "Translate texts in the code of mods"
         Switch.QUESTS -> "Translate quests"
@@ -652,6 +667,7 @@ private object English : Words {
 
     override val translating = "Translation"
     override fun about(switch: Switch) = when (switch) {
+        Switch.MORU -> "Off: mod-provided translations only"
         Switch.SEARCH -> "diamond → 다이아몬드"
         Switch.TYPING -> "Shows each syllable as you type it"
         else -> null

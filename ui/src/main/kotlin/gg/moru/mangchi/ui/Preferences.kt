@@ -20,7 +20,7 @@ internal class Preferences(
     }
 
     private val groups = listOf(
-        Group(words.translating, Turning(Switch.UPDATES), Turning(Switch.CODE), Turning(Switch.QUESTS), PictureKinds()),
+        Group(words.translating, Turning(Switch.MORU), Turning(Switch.UPDATES), Turning(Switch.CODE), Turning(Switch.QUESTS), PictureKinds()),
         Group(words.names, Naming(), Turning(Switch.SEARCH)),
         Group(words.typing, Turning(Switch.TYPING), KeyRow(typingKey, words.typingKey, words.typingKeys), key?.let { KeyRow(it, words.key, words.keyDoes) }),
         Group(words.us, Turning(Switch.NOTICES),
@@ -144,15 +144,25 @@ internal class Preferences(
         override fun paint(c: Controls, x: Float, y: Float, width: Float, height: Float) = turning(c, switch, x, y, width, height)
     }
 
+    private fun resting(switch: Switch) = !supply.isOn(Switch.MORU) && when (switch) {
+        Switch.CODE, Switch.QUESTS, Switch.PICTURES, Switch.GUIDE_PICTURES, Switch.MENU_PICTURES, Switch.LOGOS -> true
+        else -> false
+    }
+
     private fun turning(c: Controls, switch: Switch, x: Float, y: Float, width: Float, height: Float) {
         val m = c.m
-        if (c.isOver(x, y, width, height)) c.painter.fill(x, y, width, height, Color.SURFACE)
-        name(c, words.switch(switch), words.about(switch), x, y, height)
-        c.toggle(x + width - m.padX - m.px(18), y + middle(height, m.px(10)), way(switch))
-        if (c.isClicked(x, y, width, height)) turn(switch)
+        val enabled = !resting(switch)
+        if (switch == Switch.MORU) c.row(x, y, width, height, false, Color.CREAM_SOFT, Color.CREAM)
+        else if (enabled && c.isOver(x, y, width, height)) c.painter.fill(x, y, width, height, Color.SURFACE)
+        c.painter.faded(if (enabled) 1f else 0.4f) {
+            name(c, words.switch(switch), words.about(switch), x, y, height)
+            c.toggle(x + width - m.padX - m.px(18), y + middle(height, m.px(10)), way(switch))
+        }
+        if (enabled && c.isClicked(x, y, width, height)) turn(switch)
     }
 
     private fun turn(switch: Switch) {
+        if (resting(switch)) return
         turned[switch] = System.nanoTime()
         supply.turn(switch, !supply.isOn(switch))
         if (switch == Switch.TRANSLATOR) editKey?.refresh()
@@ -172,7 +182,7 @@ internal class Preferences(
 
         override fun paint(c: Controls, x: Float, y: Float, width: Float, height: Float) {
             val m = c.m
-            val isOn = supply.isOn(Switch.PICTURES)
+            val isOn = supply.isOn(Switch.MORU) && supply.isOn(Switch.PICTURES)
             turning(c, Switch.PICTURES, x, y, width, 2 * pad(m) + m.body.line)
             var at = x + m.padX
             c.painter.faded(if (isOn) 1f else 0.44f) {

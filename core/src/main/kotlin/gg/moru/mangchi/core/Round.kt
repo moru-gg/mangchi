@@ -247,12 +247,13 @@ internal class Round(
             parts += made.part
         }
         if (ofModpack.isNotEmpty()) out.add(shownPath, shown(picks))
+        out.add("${Pack.OWN}${Pack.OFF}/lang/$language.json", mapOf(Join.OFF to "off"))
         val pictures = pictures(ofModpack.map { it.pictures }) { it }
         if (pictures.isNotEmpty()) out.add(Pack.PICTURES_IN_FOLDER, Recipe.write(pictures))
         for (name in installed.english.keys - names) parts += join.part(name, emptyMap(), null)
 
         out.add(CREDITS, credits.map(::line).distinct().joinToString("\n", postfix = "\n"))
-        out.add("pack.mcmeta", """{"pack":{"pack_format":15,"description":"$count mods · moru.gg"}$unread}""")
+        out.add(Pack.ABOUT, """{"pack":{"pack_format":15,"description":"$count mods · moru.gg"}$unread}""")
         log.info("translations from $count files: ${join.count}")
         val overview = Overview(
             modpacks.firstOrNull()?.credits?.firstOrNull(), installed.owners(),
@@ -318,7 +319,7 @@ internal class Round(
 
     private fun lines(pack: Pack, path: String): Map<String, String> = if (pack.has(path)) pack.lines(path) else emptyMap()
 
-    private fun beside(namespace: String) = "assets/${About.ID}.$namespace"
+    private fun beside(namespace: String, folder: String = "assets/") = "$folder${About.ID}.$namespace"
 
     /**
      * From 26.3 on the game has none of the language at all when it cannot read one file. A pack can tell it to pass over
@@ -332,7 +333,7 @@ internal class Round(
     /** Whether a file is one that [make] gives for this namespace, and not the English that code needs. */
     private fun isText(path: String, namespace: String) =
         path.startsWith("assets/$namespace/") && path != "assets/$namespace/lang/en_us.json" ||
-            path.startsWith("${beside(namespace)}/") || path == Pack.pictures(namespace)
+            path.startsWith("${beside(namespace)}/") || path.startsWith("${beside(namespace, Pack.OWN)}/") || path == Pack.pictures(namespace)
 
     private fun Made.into(out: Pack.Builder, name: String) {
         val rich = installed.rich[name].orEmpty()
@@ -340,8 +341,9 @@ internal class Round(
         if (lang.isNotEmpty()) out.add("assets/$name/lang/$language.json", Rich.file(lang, rich, own))
         // Where the game cannot read one of its files, it reads none of those above it, other mods' neither. But it
         // knows a line by its key alone, so all of them can be under another name.
-        val all = if (name in installed.broken) own + lang else emptyMap()
-        if (all.isNotEmpty()) out.add("${beside(name)}/lang/$language.json", Rich.file(all, rich, own))
+        if (name in installed.broken) for ((folder, lines) in listOf("assets/" to own + lang, Pack.OWN to own)) {
+            if (lines.isNotEmpty()) out.add("${beside(name, folder)}/lang/$language.json", Rich.file(lines, rich, own))
+        }
         for ((path, text) in pages) out.add("assets/$path", text)
         if (pictures.isNotEmpty()) out.add(Pack.pictures(name), Recipe.write(pictures))
     }

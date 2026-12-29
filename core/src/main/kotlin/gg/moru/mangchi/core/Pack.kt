@@ -16,34 +16,35 @@ import java.util.zip.ZipOutputStream
  * A resource pack as its ZIP, in memory. The game holds the packs it reads open, and Windows lets nobody
  * write a file that is open; this one is replaced while the game runs.
  */
-class Pack internal constructor(internal val zip: ByteArray) {
+class Pack private constructor(
+    internal val zip: ByteArray,
+    /** By their path in the ZIP: `assets/create/lang/ko_kr.json`. */
+    private val files: TreeMap<String, Place>,
+    /** What this one is a part of. */
+    private val whole: Pack?,
+) {
     private class Place(val at: Int, val size: Int, val sum: Int)
 
-    /** By their path in the ZIP: `assets/create/lang/ko_kr.json`. */
-    private val files = TreeMap<String, Place>()
-
-    init {
-        val bytes = ByteBuffer.wrap(zip).order(ByteOrder.LITTLE_ENDIAN)
-        // Ours alone, so there is no comment behind the directory's end.
-        val end = zip.size - 22
-        if (end < 0 || bytes.getInt(end) != 0x06054b50) throw IOException("not a pack of ours")
-        var at = bytes.getInt(end + 16)
-        repeat(bytes.getShort(end + 10).toInt() and 0xffff) {
-            val packed = bytes.getInt(at + 20)
-            val name = bytes.getShort(at + 28).toInt()
-            val path = String(zip, at + 46, name, Charsets.UTF_8)
-            val file = bytes.getInt(at + 42)
-            val data = file + 30 + bytes.getShort(file + 26) + bytes.getShort(file + 28)
-            files[path] = Place(data, packed, bytes.getInt(at + 16))
-            at += 46 + name + bytes.getShort(at + 30) + bytes.getShort(at + 32)
-        }
-    }
+    internal constructor(zip: ByteArray) : this(zip, find(zip), null)
 
     internal val paths: Collection<String> get() = files.keys
 
+    /**
+     * What is left while nobody wants our translations: the English that code needs, what the mods themselves say in files
+     * that the game cannot read, and which texts are the modpack's, with a row by which nobody shows what those say.
+     */
+    internal val bare: Pack by lazy {
+        val left = TreeMap<String, Place>()
+        for ((path, place) in files) {
+            if (path.startsWith(OWN)) left["assets/" + path.substring(OWN.length)] = place
+            else if (path == ABOUT || path.endsWith(ENGLISH) || path.startsWith("assets/${About.ID}/lang/")) left[path] = place
+        }
+        Pack(zip, left, this)
+    }
+
     /** The texts in the mods' code, by mod and key: what [withEnglish] has put in. */
     val english: Map<String, Map<String, String>> by lazy {
-        files.keys.filter { it.endsWith("/lang/en_us.json") }.flatMap { lines(it).entries }
+        whole?.english ?: files.keys.filter { it.endsWith(ENGLISH) }.flatMap { lines(it).entries }
             .groupBy { modOf(it.key) }.mapValues { (_, lines) -> lines.associate { it.toPair() } }
     }
 
@@ -63,8 +64,11 @@ class Pack internal constructor(internal val zip: ByteArray) {
     /** Paths of all files in a folder and the folders in it. */
     fun under(folder: String): Collection<String> = files.subMap(folder, folder + Char.MAX_VALUE).keys
 
-    /** All that there is a folder below `assets/` for. Some of them only we have: a mod whose texts are in its code may have none. */
-    val namespaces: Set<String> get() = under("assets/").mapTo(HashSet()) { it.split('/', limit = 3)[1] }
+    /**
+     * All that there is a folder below `assets/` for, now or when somebody turns ours on or off. Some of them only we have:
+     * a mod whose texts are in its code may have none.
+     */
+    val namespaces: Set<String> get() = whole?.namespaces ?: (under("assets/") + under(OWN)).mapTo(HashSet()) { it.split('/', limit = 3)[1] }
 
     fun open(path: String): InputStream {
         val place = files.getValue(path)
@@ -90,7 +94,7 @@ class Pack internal constructor(internal val zip: ByteArray) {
     internal fun withEnglish(mods: Map<String, Map<String, String>>): Pack {
         val out = Builder()
         // Until 1.12 a mod may be called InfernalMobs, and no folder with such a name counts.
-        val added = mods.mapKeys { (name, _) -> "assets/${name.lowercase()}/lang/en_us.json" }
+        val added = mods.mapKeys { (name, _) -> "assets/${name.lowercase()}$ENGLISH" }
         for (path in files.keys) if (path !in added) out.add(path, open(path).use { it.readBytes() })
         for ((path, lines) in added) out.add(path, lines)
         return out.build()
@@ -99,6 +103,35 @@ class Pack internal constructor(internal val zip: ByteArray) {
     internal companion object {
         private const val PICTURES = "pictures/"
         const val PICTURES_IN_FOLDER = "pictures.json"
+
+        /** What it says about itself. */
+        const val ABOUT = "pack.mcmeta"
+
+        /** Has the files as [bare] has them. The game looks for nothing there either. */
+        const val OWN = "own/"
+
+        /** Has the row that says that ours are not shown. */
+        const val OFF = "${About.ID}-off"
+        private const val ENGLISH = "/lang/en_us.json"
+
+        private fun find(zip: ByteArray): TreeMap<String, Place> {
+            val files = TreeMap<String, Place>()
+            val bytes = ByteBuffer.wrap(zip).order(ByteOrder.LITTLE_ENDIAN)
+            // Ours alone, so there is no comment behind the directory's end.
+            val end = zip.size - 22
+            if (end < 0 || bytes.getInt(end) != 0x06054b50) throw IOException("not a pack of ours")
+            var at = bytes.getInt(end + 16)
+            repeat(bytes.getShort(end + 10).toInt() and 0xffff) {
+                val packed = bytes.getInt(at + 20)
+                val name = bytes.getShort(at + 28).toInt()
+                val path = String(zip, at + 46, name, Charsets.UTF_8)
+                val file = bytes.getInt(at + 42)
+                val data = file + 30 + bytes.getShort(file + 26) + bytes.getShort(file + 28)
+                files[path] = Place(data, packed, bytes.getInt(at + 16))
+                at += 46 + name + bytes.getShort(at + 30) + bytes.getShort(at + 32)
+            }
+            return files
+        }
 
         /** Whose code a text is in, by its key: `moru.<mod>.<hash>`. */
         fun modOf(key: String) = key.substringAfter('.').substringBeforeLast('.')

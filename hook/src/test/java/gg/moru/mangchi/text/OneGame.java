@@ -5,13 +5,16 @@ import gg.moru.mangchi.core.About;
 import gg.moru.mangchi.core.Edit;
 import gg.moru.mangchi.core.Game;
 import gg.moru.mangchi.core.Loader;
+import gg.moru.mangchi.core.Pack;
 import gg.moru.mangchi.core.Supply;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 
 /** A game that reads its language as the real one does, out of files that a test writes. */
 final class OneGame {
@@ -26,8 +29,7 @@ final class OneGame {
     OneGame(Path folder, String settings) throws Exception {
         write(folder.resolve("mangchi/settings.json"), "{\"format\": 1, " + settings + "}");
         about = new Game(Loader.FORGE, "1.20.1", folder, StandIn.LOG);
-        // Nobody answers there.
-        translations = new Supply(about, "http://127.0.0.1:1/", 100);
+        translations = supply();
         translations.remember("ko_kr");
         classes = new StandIn(TextInCode.start(about, Collections::emptyMap), "java.util", "net.minecraft.client", LANGUAGE, "net.minecraft.locale", "net.minecraft.resources",
                 RESOURCES);
@@ -42,13 +44,17 @@ final class OneGame {
                 "Set<String> getNamespaces(); List<Resource> getResourceStack(ResourceLocation place); Map<String, String> read(String namespace, String language);");
         classes.add(RESOURCES + ".Packs implements ResourceManager", "public static final Packs ONLY = new Packs(); public int times;"
                 + " public final Map<String, Map<String, String>> files = new TreeMap<>();"
+                + " public static Set<String> namesOfOurs = Collections.emptySet();"
+                + " public static java.util.function.Function<String, Map<String, String>> ours = file -> Collections.emptyMap();"
                 + " public void put(String namespace, String language, String key, String text) { files.computeIfAbsent(namespace + ':' + language, any -> new HashMap<>()).put(key, text); }"
-                + " public Set<String> getNamespaces() { Set<String> all = new LinkedHashSet<>(); for (String file : files.keySet()) all.add(file.split(\":\")[0]); return all; }"
+                + " public Set<String> getNamespaces() { Set<String> all = new LinkedHashSet<>(); for (String file : files.keySet()) all.add(file.split(\":\")[0]); all.addAll(namesOfOurs); return all; }"
                 + " public List<Resource> getResourceStack(ResourceLocation place) {"
                 + "  Map<String, String> rows = files.get(place.file.replace(\"lang/\", \"\").replace(\".json\", \"\")); if (rows == null) return Collections.emptyList();"
                 + "  StringJoiner all = new StringJoiner(\", \", \"{\", \"}\"); rows.forEach((key, text) -> all.add('\"' + key + \"\\\": \\\"\" + text + '\"'));"
                 + "  return Collections.singletonList(new Resource(all.toString())); }"
-                + " public Map<String, String> read(String namespace, String language) { times++; return files.getOrDefault(namespace + ':' + language, Collections.emptyMap()); }");
+                + " public Map<String, String> read(String namespace, String language) { times++;"
+                + "  Map<String, String> all = new HashMap<>(files.getOrDefault(namespace + ':' + language, Collections.emptyMap()));"
+                + "  all.putAll(ours.apply(\"assets/\" + namespace + \"/lang/\" + language + \".json\")); return all; }");
         classes.add("net.minecraft.locale.Language", "public static final Language DEFAULT_INSTANCE = new Language();"
                 + " private static Language on; public static Language getInstance() { return on; }"
                 + " public static void inject(Language language) { on = language; }"
@@ -78,6 +84,11 @@ final class OneGame {
         run("Minecraft.only = new Minecraft(); return null;");
     }
 
+    private Supply supply() {
+        // Nobody answers there.
+        return new Supply(about, "http://127.0.0.1:1/", 100);
+    }
+
     static void write(Path file, String text) throws IOException {
         Files.createDirectories(file.getParent());
         Files.write(file, text.getBytes(StandardCharsets.UTF_8));
@@ -99,6 +110,17 @@ final class OneGame {
     /** Puts a row into a file. */
     void file(String namespace, String language, String key, String text) {
         run("Packs.ONLY.put(\"" + namespace + "\", \"" + language + "\", \"" + key + "\", \"" + text + "\"); return null;");
+    }
+
+    /** Puts our pack over the others. The game asks only once what it may have files for, and here that was before it came. */
+    void withOurs() throws Exception {
+        until(() -> translations.getPack() != null);
+        Class<?> packs = classes.loadClass(RESOURCES + ".Packs");
+        packs.getField("namesOfOurs").set(null, supply().getNamespaces());
+        packs.getField("ours").set(null, (Function<String, Map<String, String>>) file -> {
+            Pack pack = translations.getPack();
+            return pack.has(file) ? pack.lines(file) : Collections.emptyMap();
+        });
     }
 
     /** The game reads its languages, as at its start. */
@@ -135,6 +157,9 @@ final class OneGame {
         for (Thread thread : Thread.getAllStackTraces().keySet()) {
             if (thread.getName().equals(About.ID)) {
                 thread.interrupt();
+                thread.join(10_000);
+            } else if (thread.getName().equals(About.ID + " edits")) {
+                // It may be writing yet, and the folder goes with the test.
                 thread.join(10_000);
             }
         }

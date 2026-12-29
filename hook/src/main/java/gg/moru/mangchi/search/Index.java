@@ -8,6 +8,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 /**
  * The names a mod or the game has put into an index of its own, beside that and in the same order. It is gone through from
@@ -21,8 +22,9 @@ final class Index {
     private final List<Object> things = new ArrayList<>();
     /** Null for what is no name; the thing keeps its place. */
     private final List<String> names = new ArrayList<>();
-    /** The names in English, as far as somebody has looked for that. */
+    /** The names in English, and what the things are called by now, as far as somebody has looked for that. */
     private String[] english = {};
+    private String[] renamed = {};
     private Dictionary dictionary;
 
     void add(Object thing, String name) {
@@ -49,7 +51,7 @@ final class Index {
         }
         things.subList(kept, things.size()).clear();
         names.subList(kept, names.size()).clear();
-        english = new String[0];
+        dictionary = null;
     }
 
     /** All that are here, each once. */
@@ -59,7 +61,19 @@ final class Index {
 
     /** @param dictionary null while there is none, or none is needed */
     void find(Typed typed, Dictionary dictionary, Consumer<Object> found) {
-        String[] english = typed.isLatin && dictionary != null ? english(dictionary) : null;
+        if (this.dictionary != dictionary) {
+            this.dictionary = dictionary;
+            english = new String[0];
+            renamed = new String[0];
+        }
+        String[] english = null;
+        String[] renamed = null;
+        if (typed.isLatin && dictionary != null) {
+            this.english = english = filled(this.english, dictionary::english);
+        }
+        if (dictionary != null && dictionary.hasRenamed()) {
+            this.renamed = renamed = filled(this.renamed, dictionary::now);
+        }
         String last = null;
         boolean isIn = false;
         for (int i = 0; i < names.size(); i++) {
@@ -69,7 +83,8 @@ final class Index {
             }
             if (name != last) {
                 last = name;
-                isIn = typed.in(name) || english != null && english[i] != null && typed.inBare(english[i]);
+                isIn = typed.in(name) || english != null && english[i] != null && typed.inBare(english[i])
+                        || renamed != null && renamed[i] != null && typed.in(renamed[i]);
             }
             if (isIn) {
                 found.accept(things.get(i));
@@ -77,18 +92,16 @@ final class Index {
         }
     }
 
-    private String[] english(Dictionary dictionary) {
-        String[] known = this.dictionary == dictionary ? english : new String[0];
-        if (known.length < names.size()) {
-            int from = known.length;
-            known = Arrays.copyOf(known, names.size());
-            for (int i = from; i < known.length; i++) {
-                String name = names.get(i);
-                known[i] = i > 0 && name == names.get(i - 1) ? known[i - 1] : name == null ? null : dictionary.english(name);
-            }
-            english = known;
-            this.dictionary = dictionary;
+    /** @param known what others say for the first of the names */
+    private String[] filled(String[] known, UnaryOperator<String> other) {
+        if (known.length == names.size()) {
+            return known;
         }
-        return known;
+        String[] all = Arrays.copyOf(known, names.size());
+        for (int i = known.length; i < all.length; i++) {
+            String name = names.get(i);
+            all[i] = i > 0 && name == names.get(i - 1) ? all[i - 1] : name == null ? null : other.apply(name);
+        }
+        return all;
     }
 }

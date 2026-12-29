@@ -95,7 +95,7 @@ final class Heard {
 
     /** Null for what is not ours, or has no translation, and for a mod's while nobody wants those translated. */
     String translated(String text) {
-        String row = row(text);
+        String row = language.isShown ? row(text) : null;
         return row == null || language.hasCode ? row : language.get(Source.OF_MODPACK + SourceHash.hex(text));
     }
 

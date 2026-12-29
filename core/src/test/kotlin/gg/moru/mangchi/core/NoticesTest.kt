@@ -13,12 +13,13 @@ class NoticesTest {
 
     private var now = 0L
     private var isOn = true
+    private var isShown = true
     private var overview = overview("a", ours = 10)
 
     private fun overview(modpack: String, ours: Int, isWhole: Boolean = true) =
         Overview(Credit(modpack, "Craft to Exile 2", null, "model"), emptyList(), listOf(Part("create", 10, ours, 0, null)), emptySet(), isWhole)
 
-    private fun start() = Notices(State(Folder(folder, Said())), { now }, { isOn }) { overview }.apply { begin() }
+    private fun start() = Notices(State(Folder(folder, Said())), { now }, { isOn }, { isShown }) { overview }.apply { begin() }
 
     private fun play() {
         now += 21 * 60 * 1_000_000_000L
@@ -69,5 +70,32 @@ class NoticesTest {
         assertNull(quiet.due())
         isOn = true
         assertEquals(Notice.THERE, quiet.due())
+    }
+
+    @Test
+    fun `who has turned them off hears that they are there, and is asked only about what he has seen`() {
+        isShown = false
+        val first = start()
+        assertEquals(Notice.THERE, first.due())
+        first.end(Notice.THERE)
+        repeat(3) { start() }
+        val without = start()
+        play()
+        assertNull(without.due())
+        isShown = true
+        without.turnedOn()
+        play()
+        assertNull(without.due(), "none of those starts had any")
+
+        repeat(2) { start() }
+        val third = start()
+        play()
+        isShown = false
+        assertNull(third.due())
+        isShown = true
+        third.turnedOn()
+        assertNull(third.due(), "they are back only now")
+        play()
+        assertEquals(Notice.GOOD, third.due())
     }
 }

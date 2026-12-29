@@ -1,6 +1,7 @@
 package gg.moru.mangchi.modpack;
 
 import gg.moru.mangchi.core.SourceHash;
+import gg.moru.mangchi.text.GameLanguage;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,6 +29,9 @@ public final class ScriptNames {
 
     /** The rows of a language, with the translations of those names where it has English for them. */
     static Map<?, ?> translated(Map<?, ?> rows) {
+        if (!GameLanguage.isShown(rows)) {
+            return rows;
+        }
         Map<Object, Object> more = null;
         for (Map.Entry<String, String> name : ENGLISH.entrySet()) {
             if (name.getValue().equals(rows.get(name.getKey()))) {

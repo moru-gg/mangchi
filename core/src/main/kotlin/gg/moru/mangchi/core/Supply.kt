@@ -47,8 +47,11 @@ class Supply @JvmOverloads internal constructor(
     @Volatile
     private var work: Work? = null
 
-    /** The pack of this moment; null when there is none, or none yet. */
-    val pack: Pack? get() = work?.pack
+    /** The pack of this moment; null when there is none, or none yet. While ours are turned off, no translation is in it. */
+    val pack: Pack? get() = work?.pack?.let { if (isOn(Switch.MORU)) it else it.bare }
+
+    /** All that ours may have files for. The game asks only once, and there may be no pack yet when it does. */
+    val namespaces: Set<String> get() = setOf(About.ID, Pack.OFF) + pack?.namespaces.orEmpty()
 
     /** What is in the game now; null while that is not known, or when there is nothing. */
     val overview: Overview? get() = work?.overview
@@ -59,7 +62,7 @@ class Supply @JvmOverloads internal constructor(
         private set
 
     val checks = Checks(game, folder, checksAddress)
-    val notices = Notices(state, System::nanoTime, { isOn(Switch.NOTICES) }) { overview }
+    val notices = Notices(state, System::nanoTime, { isOn(Switch.NOTICES) }, { isOn(Switch.MORU) }) { overview }
     val pictures = Pictures(game.folder, folder, site, log, isUp, rest) { work?.let { work -> work.pack?.let { work.language to it } } }
 
     /** What the whole game is written in; null where the game can't have another font. */
@@ -80,7 +83,8 @@ class Supply @JvmOverloads internal constructor(
     private var translating: Translator? = null
 
     /** What the player changes by hand; null while that is off, where the game can't show it, and until all that he has changed is read. */
-    val translator: Translator? get() = translating?.takeIf { it.edits.language == work?.language && canEdit && isOn(Switch.TRANSLATOR) }
+    val translator: Translator?
+        get() = translating?.takeIf { it.edits.language == work?.language && canEdit && isOn(Switch.TRANSLATOR) && isOn(Switch.MORU) }
 
     /** The key for the screens: `F6`, nothing for none, and null at the first start with a modpack. */
     var key: String? by settings::key
@@ -101,7 +105,7 @@ class Supply @JvmOverloads internal constructor(
 
     /** The pictures that somebody wants in his language. */
     val pictureKinds: Set<PictureKind>
-        get() = if (isOn(Switch.PICTURES)) PictureKind.values().filterTo(HashSet()) { isOn(it.switch) } else emptySet()
+        get() = if (isOn(Switch.PICTURES) && isOn(Switch.MORU)) PictureKind.values().filterTo(HashSet()) { isOn(it.switch) } else emptySet()
 
     /** The hashes of names that the player has given himself, and that are none of the modpack's therefore. */
     val named: Set<String> get() = state.texts(State.NAMED)
@@ -135,6 +139,11 @@ class Supply @JvmOverloads internal constructor(
             settings.turn(switch, isOn)
         }
         translate()
+        if (switch == Switch.MORU) {
+            if (isOn) notices.turnedOn()
+            whenChanged?.run()
+            if (work?.pack?.let { it.pagesUnlike(it.bare) }.orEmpty().isNotEmpty()) whenBooksChanged?.run()
+        }
         whenTurned?.run()
         if (switch == Switch.UPDATES && isOn) work?.takeNewsLater()
     }
@@ -143,7 +152,7 @@ class Supply @JvmOverloads internal constructor(
     private fun translate() {
         val language = work?.language ?: return
         val texts = texts ?: return
-        if (!canEdit || !isOn(Switch.TRANSLATOR) || translating?.edits?.language == language) return
+        if (!canEdit || !isOn(Switch.TRANSLATOR) || !isOn(Switch.MORU) || translating?.edits?.language == language) return
         val read = Runnable {
             synchronized(texts) {
                 if (translating?.edits?.language == language) return@Runnable
@@ -167,8 +176,8 @@ class Supply @JvmOverloads internal constructor(
     fun rows(english: Map<*, *>, packs: Packs, shown: Map<*, *>, seen: Supplier<Set<String>>): TextRows =
         AllTexts(game, language ?: ENGLISH).rows(english, packs, shown, translator?.edits?.all.orEmpty(), pack?.english.orEmpty(), seen)
 
-    /** Whether the site has something newer that the player has to take himself. */
-    fun hasNews() = work?.news != null
+    /** Whether the site has something newer that the player has to take himself, and would see then. */
+    fun hasNews() = isOn(Switch.MORU) && work?.news != null
 
     /** To choose other translations with; null while the game is in English. */
     fun choosing(): Choosing? = work?.let { Choosing(it, log) }

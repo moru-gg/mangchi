@@ -49,7 +49,9 @@ internal class Notifier(
 }
 
 /** A small panel in the upper left. It comes in from the side, and only where it belongs. */
-internal abstract class NoticePanel(faces: Typefaces, private val place: Canvas.Place, private val stripe: Int) : Overlay {
+internal abstract class NoticePanel(faces: Typefaces, private val place: Canvas.Place, private val color: Int) : Overlay {
+    protected open val stripe get() = color
+    protected open val canShow get() = true
     private val mouse = Mouse()
     private val controls = Controls(Painter(faces), mouse, Keyboard())
     private var last = 0L
@@ -78,6 +80,7 @@ internal abstract class NoticePanel(faces: Typefaces, private val place: Canvas.
     protected open fun left() {}
 
     override fun frame(canvas: Canvas, mouseX: Float, mouseY: Float) {
+        if (!canShow) { isOver = true; return }
         val now = System.nanoTime()
         // In a large pack the first frames of a world take seconds, in which nobody sees anything.
         val passed = if (last == 0L) 0f else min((now - last) / 1e6f, A_FRAME)
@@ -152,6 +155,7 @@ internal class ThereNotice(faces: Typefaces, private val shown: Shown, private v
     private val isMoved = key != null && key != "F6"
     private val stays = if (isMoved) 10_000f else 5_000f
 
+    override val stripe get() = if (shown.isOn) Color.SAGE else Color.WARN
     override fun width(m: Measures) = m.px(164)
 
     private fun textHeight(m: Measures) = m.body.line + m.px(1) + m.meta.line + m.px(2)
@@ -171,9 +175,10 @@ internal class ThereNotice(faces: Typefaces, private val shown: Shown, private v
         val left = x + icon + m.px(4)
         val right = x + width - m.px(5)
         val first = y + middle(room, textHeight(m))
-        val percent = pack.percent?.let { "$it%" }.orEmpty()
-        val name = c.painter.fit(pack.name, right - left - m.px(2.5f) - c.painter.width(percent, m.body, isStrong = true), m.body, isStrong = true)
-        val end = c.text(name, left, first, m.body, Color.TEXT, isStrong = true)
+        val percent = if (shown.isOn) pack.percent?.let { "$it%" }.orEmpty() else ""
+        val name = c.painter.fit(if (shown.isOn) pack.name else words.moruOff,
+            right - left - m.px(2.5f) - c.painter.width(percent, m.body, isStrong = true), m.body, isStrong = true)
+        val end = c.text(name, left, first, m.body, if (shown.isOn) Color.TEXT else Color.WARN, isStrong = true)
         c.text(percent, end + m.px(2.5f), first, m.body, Color.SAGE, isStrong = true)
 
         val second = first + m.body.line + m.px(1)
@@ -184,11 +189,11 @@ internal class ThereNotice(faces: Typefaces, private val shown: Shown, private v
             c.key(key, until, second + middle(m.meta.line + m.px(2), c.keyHeight))
             until -= m.px(3)
         }
-        val about = words.newsOf(shown.credit?.let(words::author), if (isMoved) 0 else shown.mods.size)
+        val about = if (shown.isOn) words.newsOf(shown.credit?.let(words::author), if (isMoved) 0 else shown.mods.size) else ""
         c.text(c.painter.fit(about, until - left, m.meta), left, text, m.meta, Color.MUTED)
 
         // As long as it stays.
-        c.painter.fill(x - m.px(3), y + room - m.line, round(width * (1 - time / stays).coerceIn(0f, 1f)), m.px(1), Color.SAGE)
+        c.painter.fill(x - m.px(3), y + room - m.line, round(width * (1 - time / stays).coerceIn(0f, 1f)), m.px(1), stripe)
         if (time > stays && !isLeaving) {
             isLeaving = true
             whenSeen()
@@ -202,6 +207,7 @@ internal class GoodNotice(
 ) : NoticePanel(faces, Canvas.Place.PAUSE, Color.CREAM) {
     private val words = shown.words
 
+    override val canShow get() = shown.isOn
     override fun width(m: Measures) = m.px(172)
 
     override fun height(m: Measures) = m.px(4) + m.meta.line + m.px(2.5f) + m.body.line + m.px(4) + m.smallButton + m.px(4.5f)

@@ -33,7 +33,7 @@ class DictionaryTest {
         }
         rows.put("moru.create." + SourceHash.hex("Text in the code"), "코드의 글");
         rows.put("moru.shown.not a hash", "아무 말");
-        return new Dictionary(rows);
+        return new Dictionary(rows, true);
     }
 
     private static void says(String korean, String english) {
@@ -134,7 +134,7 @@ class DictionaryTest {
     @Test
     void aLanguageWithoutAnyLeavesAllAsItIs() {
         String text = "The Study Guide";
-        assertSame(text, new Dictionary(new HashMap<>()).shown(text));
+        assertSame(text, new Dictionary(new HashMap<>(), true).shown(text));
     }
 
     /** By the same hash as the app's, whatever letters are in it. */

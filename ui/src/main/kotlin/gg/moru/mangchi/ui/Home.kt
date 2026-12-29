@@ -13,13 +13,15 @@ internal class Home(
     /** What was newer when somebody looked. It stays to be read after it is taken. */
     private var news: News? = shown.choosing?.news
     private var isTaken = false
+    private val keepRoom = !shown.isOn
 
     override val note = "moru.gg · $VERSION"
 
     override fun width(m: Measures) = m.home
 
     override fun height(m: Measures) =
-        if (shown.instead != null) emptyHeight(m) else packHeight(m) + countHeight(m) + (if (news == null) 0f else newsHeight(m)) + actionHeight(m)
+        if (shown.isOn && shown.instead != null && !keepRoom) emptyHeight(m)
+        else packHeight(m) + countHeight(m) + (if (news == null) 0f else newsHeight(m)) + actionHeight(m)
 
     override fun bar(c: Controls, left: Float, right: Float, y: Float, height: Float) {
         val m = c.m
@@ -46,14 +48,14 @@ internal class Home(
 
     override fun content(c: Controls, x: Float, y: Float, width: Float, height: Float) {
         shown.look()
-        shown.instead?.let { return empty(c, it, x, y, width) }
+        if (shown.isOn) shown.instead?.let { return empty(c, it, x, y, width) }
         shown.choosing?.news?.let { news = it }
         pack(c, x, y, width)
         var top = y + packHeight(c.m)
         count(c, x, top, width)
         top += countHeight(c.m)
         news?.let {
-            band(c, it, x, top, width)
+            if (shown.isOn) band(c, it, x, top, width)
             top += newsHeight(c.m)
         }
         actions(c, x, top, width)
@@ -118,10 +120,14 @@ internal class Home(
         val top = y + m.padY
         pack.badge(c, left, top + middle(tall, badge(m)), badge(m), 2.5f, Color.LINE)
         val at = left + badge(m) + m.px(4)
-        val across = x + width - m.padX - at
+        val enableWidth = if (shown.isOn) 0f else c.buttonWidth(words.enableMoru, null, 5f, m.body) + m.px(4)
+        val across = x + width - m.padX - at - enableWidth
+        if (!shown.isOn && c.button(words.enableMoru, null, x + width - m.padX - enableWidth + m.px(4),
+                top + middle(tall, m.button), Dress.SAGE, 5f, m.button, m.body)) shown.enable()
         val titleY = top + middle(tall, titleHeight(m))
-        c.text(c.painter.fit(pack.name, across, m.head, isStrong = true), at, titleY, m.head, Color.TEXT, isStrong = true)
-        c.painter.within(at, titleY, across, titleHeight(m)) { credit(c, at, titleY + m.head.line + m.px(1.2f)) }
+        val title = if (shown.isOn) pack.name else words.moruOff
+        c.text(c.painter.fit(title, across, m.head, isStrong = true), at, titleY, m.head, if (shown.isOn) Color.TEXT else Color.WARN, isStrong = true)
+        c.painter.within(at, titleY, across, titleHeight(m)) { credit(c, at, titleY + m.head.line + m.px(1.2f), across) }
         c.painter.fill(x, y + packHeight(m) - m.line, width, m.line, Color.LINE_SOFT)
     }
 
@@ -129,6 +135,11 @@ internal class Home(
     private fun count(c: Controls, x: Float, y: Float, width: Float) {
         val m = c.m
         val painter = c.painter
+        if (!shown.isOn) {
+            c.text(words.modsOnly, x + m.padX, y + middle(countHeight(m), m.body.line), m.body, Color.MUTED)
+            painter.fill(x, y + countHeight(m) - m.line, width, m.line, Color.LINE_SOFT)
+            return
+        }
         val pack = shown.modpack
         val left = x + m.padX
         val right = x + width - m.padX
@@ -160,8 +171,12 @@ internal class Home(
         painter.fill(x, y + countHeight(m) - m.line, width, m.line, Color.LINE_SOFT)
     }
 
-    private fun credit(c: Controls, x: Float, y: Float) {
+    private fun credit(c: Controls, x: Float, y: Float, width: Float) {
         val m = c.m
+        if (!shown.isOn) {
+            c.text(c.painter.fit(shown.modpack.name, width, m.meta), x, y + middle(c.tagHeight, m.meta.line), m.meta, Color.MUTED)
+            return
+        }
         val credit = shown.credit ?: return
         val text = y + middle(c.tagHeight, m.meta.line)
         var at = c.text(words.author(credit), x, text, m.meta, Color.TEXT, isStrong = true) + m.px(2.5f)
@@ -190,21 +205,23 @@ internal class Home(
         val first = round(width * 1.38f / 3)
         val second = round(width * 0.81f / 3)
         val height = actionHeight(m)
-        val mods = words.modsAndChosen(shown.mods.size, shown.chosen)
+        val mods = if (shown.isOn) words.modsAndChosen(shown.mods.size, shown.chosen) else words.moruOff
         if (action(c, Icon.LAYERS, Color.CREAM, words.choose, mods, x, y, first, height, goesOn = true)) choose()
         val good = shown.translation?.checks?.let { words.worksFor(it.percent) } ?: words.worksUnknown
-        if (action(c, Icon.GOOD, Color.SAGE, words.works, good, x + first, y, second, height)) say(true)
-        if (action(c, Icon.FLAG, Color.CREAM, words.fails, words.failsHow, x + first + second, y, width - first - second, height)) say(false)
+        c.painter.faded(if (shown.isOn) 1f else 0.4f) {
+            if (action(c, Icon.GOOD, Color.SAGE, words.works, good, x + first, y, second, height, isOn = shown.isOn)) say(true)
+            if (action(c, Icon.FLAG, Color.CREAM, words.fails, words.failsHow, x + first + second, y, width - first - second, height, isOn = shown.isOn)) say(false)
+        }
         c.painter.fill(x + first, y, m.line, height, Color.LINE_SOFT)
         c.painter.fill(x + first + second, y, m.line, height, Color.LINE_SOFT)
     }
 
     private fun action(
         c: Controls, icon: Icon, iconColor: Int, title: String, below: String,
-        x: Float, y: Float, width: Float, height: Float, goesOn: Boolean = false,
+        x: Float, y: Float, width: Float, height: Float, goesOn: Boolean = false, isOn: Boolean = true,
     ): Boolean {
         val m = c.m
-        if (c.isOver(x, y, width, height)) c.painter.fill(x, y, width, height, Color.SURFACE)
+        if (isOn && c.isOver(x, y, width, height)) c.painter.fill(x, y, width, height, Color.SURFACE)
         val top = y + round(m.padY * 0.95f)
         val size = round(m.body.size * 0.82f)
         val left = x + m.padX
@@ -212,6 +229,6 @@ internal class Home(
         c.text(title, left + size + m.px(2.5f), top, m.body, Color.TEXT, isStrong = true)
         if (goesOn) c.painter.icon(Icon.RIGHT, x + width - m.padX - size, top + middle(m.body.line, size), size, Color.MUTED)
         c.text(below, left, top + m.body.line + m.px(1.2f), m.meta, Color.MUTED)
-        return c.isClicked(x, y, width, height)
+        return isOn && c.isClicked(x, y, width, height)
     }
 }

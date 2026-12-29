@@ -25,7 +25,7 @@ internal class Pages private constructor(
 
     private fun textPage(): Page? {
         if (!available()) return null
-        return ready(words.textList) { TextList(supply, it, words, ::available, { saves(true) }, { saves(false) }, ::settings) }
+        return ready(words.textList, wide = true) { TextList(supply, it, words, ::available, { saves(true) }, { saves(false) }, ::settings) }
     }
 
     private fun texts() { textPage()?.let(stage::go) }
@@ -35,15 +35,19 @@ internal class Pages private constructor(
         stage.go(ready(words.saves) { Saves(supply, it, game.folder, shown.modpack.name, words, ::available, saveNow, ::texts) })
     }
 
-    private fun ready(name: String, make: (Translator) -> Page): Page {
-        supply.translator?.let { return make(it) }
-        return object : WorkPage(words, ::settings) {
+    private fun ready(name: String, wide: Boolean = false, make: (Translator) -> Page): Page {
+        if (supply.isOn(Switch.MORU)) supply.translator?.let { return make(it) }
+        return object : WorkPage(words, ::settings, wide) {
             override val title get() = name
             override val isAvailable get() = available()
             override fun content(c: Controls, x: Float, y: Float, width: Float, height: Float) {
+                if (!supply.isOn(Switch.MORU)) {
+                    moruOff(c, words, x, y, width, height) { supply.turn(Switch.MORU, true) }
+                    return
+                }
                 val translator = supply.translator
                 if (translator == null) status(c, words.loading, x, y, width, height)
-                else c.last = { stage.go(make(translator)) }
+                else if (!c.areFrozen) c.last = { stage.go(make(translator)) }
             }
         }
     }
@@ -56,6 +60,7 @@ internal class Pages private constructor(
 
     /** @param of the mod somebody looks at; null for none */
     private fun say(works: Boolean, of: Thing?) {
+        if (!supply.isOn(Switch.MORU)) return goHome()
         val subjects = shown.subjects(of)
         // Without a modpack's translation there is one for each mod, and somebody has to say which.
         if (subjects.isEmpty()) choose() else stage.go(saying(subjects, works))
@@ -92,7 +97,7 @@ internal class Pages private constructor(
             val edit = editKey?.let(::KeyChoice)
             val pages = Pages(supply, game, choosing, key, typingKey, words, edit)
             val subjects = if (works == null) emptyList() else pages.shown.subjects(null)
-            val first = if (works == null || subjects.isEmpty()) pages.home() else pages.saying(subjects, works)
+            val first = if (!supply.isOn(Switch.MORU) || works == null || subjects.isEmpty()) pages.home() else pages.saying(subjects, works)
             pages.stage = Stage(faces, words, key, typingKey, first, edit) {
                 choosing?.close()
                 whenClosed.run()

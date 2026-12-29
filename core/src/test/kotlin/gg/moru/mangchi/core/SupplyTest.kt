@@ -480,6 +480,54 @@ class SupplyTest {
     }
 
     @Test
+    fun `without ours there is what the mods say themselves, and all of it comes back`() {
+        folder.put("mods/create.jar", zip(
+            "assets/create/lang/en_us.json" to """{"shaft":"Shaft","cog":"Cog"}""", "assets/create/lang/ko_kr.json" to "{\n\"shaft\": \"샤프트\"\n\"cog\": \"톱니\"\n}",
+            "assets/create/patchouli_books/guide/en_us/entries/start.json" to """{"name":"Start"}""",
+        ))
+        val page = "patchouli_books/guide/ko_kr/entries/start.json"
+        val pictures = """"pictures":{"textures/title.png":[{"of":"${"a".repeat(64)}","coarse":false,"pieces":[{"box":[1,2,3,4],"text":"철"}]}]}"""
+        val quests = "\"shown\":{\"${SourceHash.hex("Welcome")}\":\"환영해요\"}"
+        val made = gzip("""{"mods":{"create":{"lang":{"shaft":[["축",null,1]],"cog":[["기어"]]},"pages":{"$page":"{\"name\":\"시작\"}"},$pictures}},$quests}""")
+        launcher("\"first\":[${said(folder.put("made.json.gz", made))}]")
+        folder.put("${About.ID}/settings.json", """{"format":1,"off":["moru"]}""")
+        val supply = start()
+        supply.gameIsUp()
+        waitFor { supply.overview?.isWhole == true }
+        val without = assertNotNull(supply.pack)
+        assertNotNull(supply.english("create"))
+        assertNull(supply.lines("create"))
+        val itself = Json.read(assertNotNull(supply.lines("${About.ID}.create")))
+        assertEquals<Any?>(mapOf("shaft" to "샤프트", "cog" to "톱니"), itself, "the game cannot read the mod's file")
+        assertTrue("filter" in String(without.open("pack.mcmeta").use { it.readBytes() }))
+        assertFalse(without.has("assets/create/$page"))
+        assertEquals(emptyMap(), without.pictures)
+        assertEquals(emptySet(), supply.pictureKinds)
+        assertEquals("{\"${Join.OFF}\":\"off\"}", supply.lines("${About.ID}-off"))
+        assertEquals(Notices.Notice.THERE, supply.notices.due(), "or he would never know that he can turn them on")
+
+        val changes = ArrayList<String>()
+        supply.whenChanged { changes += "texts" }
+        supply.whenBooksChanged { changes += "books" }
+        supply.whenTurned { changes += "pictures" }
+        supply.turn(Switch.MORU, true)
+        assertEquals(listOf("texts", "books", "pictures"), changes)
+        val with = assertNotNull(supply.pack)
+        assertEquals(without.namespaces, with.namespaces, "the game asks only once")
+        assertEquals(without.english, with.english)
+        assertEquals("{\"shaft\":\"축\"}", supply.lines("create"))
+        assertEquals<Any?>(mapOf("shaft" to "축", "cog" to "톱니"), Json.read(assertNotNull(supply.lines("${About.ID}.create"))))
+        assertTrue(with.has("assets/create/$page"))
+        assertEquals(setOf("create:textures/title.png"), with.pictures.keys)
+        assertEquals(setOf(PictureKind.GUIDE, PictureKind.MENU), supply.pictureKinds)
+        assertNull(supply.lines("${About.ID}-off"))
+
+        supply.turn(Switch.MORU, false)
+        assertNull(supply.lines("create"))
+        assertEquals("""{"format":1,"off":["moru"]}""", String(Files.readAllBytes(folder.resolve("${About.ID}/settings.json"))))
+    }
+
+    @Test
     fun `Korean is typed where somebody speaks it, until he says something himself`() {
         fun supply() = Supply(Game(Loader.FORGE, "1.20.1", folder, log), server.address, 1)
         assertTrue(supply().isOn(Switch.TYPING))

@@ -6,14 +6,14 @@ import gg.moru.mangchi.core.TextRow
 import gg.moru.mangchi.core.TextRows
 import gg.moru.mangchi.core.Translator
 import gg.moru.mangchi.core.Supply
+import gg.moru.mangchi.core.Switch
 import java.util.concurrent.CompletableFuture
-import kotlin.math.min
 import kotlin.math.round
 
 internal class TextList(
     private val supply: Supply, private val translator: Translator, words: Words, private val available: () -> Boolean,
     private val save: () -> Unit, private val saves: () -> Unit, home: () -> Unit,
-) : WorkPage(words, home) {
+) : WorkPage(words, home, wide = true) {
     private enum class Filter { ALL, UNTRANSLATED, MINE }
     private class Mod(val name: String, val left: Int)
     private class Found(
@@ -45,17 +45,17 @@ internal class TextList(
 
     override val isAvailable get() = available()
     override val title get() = words.textList
-    override val hint get() = words.changedTexts(translator.edits.all.size)
-    override val note get() = "Ctrl Enter ${words.saveNext} · Alt ↑↓ ${words.untranslated} · Ctrl F ${words.find} · Ctrl S ${words.save}"
-    override fun width(m: Measures) = min(m.px(568), m.across - m.px(16))
-    override fun height(m: Measures) = min(m.px(304), m.down - m.px(14)) - m.bar - m.foot - 2 * m.line
+    override val hint get() = if (supply.isOn(Switch.MORU)) words.changedTexts(translator.edits.all.size) else null
+    override val note get() = if (supply.isOn(Switch.MORU)) "Ctrl Enter ${words.saveNext} · Alt ↑↓ ${words.untranslated} · Ctrl F ${words.find} · Ctrl S ${words.save}" else ""
     override fun closed() = editor.keep()
     override fun input(c: Controls) {
+        if (!supply.isOn(Switch.MORU)) return
         if (c.keys.take(Key.F, control = true)) { searchFocused = true; editor.field?.focused = false }
         if (!searchFocused && read.problem == null && search.problem == null && shown?.resting?.containsKey(editor.row?.key) != true) editor.input(c)
     }
 
     override fun bar(c: Controls, left: Float, right: Float, y: Float, height: Float) {
+        if (!supply.isOn(Switch.MORU)) return
         var at = right
         for ((label, action) in listOf(words.load to saves, words.save to save)) {
             at -= c.buttonWidth(label, null, 3f)
@@ -124,6 +124,7 @@ internal class TextList(
 
     override fun content(c: Controls, x: Float, y: Float, width: Float, height: Float) {
         if (!isAvailable) return
+        if (!supply.isOn(Switch.MORU)) return moruOff(c, words, x, y, width, height) { supply.turn(Switch.MORU, true) }
         look()
         val m = c.m
         if (searchFocused && shown?.rows?.isNotEmpty() == true && c.keys.take(Key.ENTER)) {

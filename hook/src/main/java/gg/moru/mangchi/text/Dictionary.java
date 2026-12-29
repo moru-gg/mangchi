@@ -33,6 +33,8 @@ final class Dictionary {
     /** The hashes of the English, each at the place it gives itself or behind that, and the translations at the same. */
     private final long[] hashes;
     private final String[] translations;
+    /** Whether anybody wants to see those. Which texts are ours it knows in any case. */
+    private final boolean isShown;
     /** Whether they are in Korean, or have kana in them: a text with such a letter is in that language already. */
     private final boolean isKorean;
     private final boolean isJapanese;
@@ -44,7 +46,8 @@ final class Dictionary {
     private final ByteBuffer bytes = room(Origin.LONGEST);
 
     /** @param rows all of a language that are ours, by their keys */
-    Dictionary(Map<String, String> rows) {
+    Dictionary(Map<String, String> rows, boolean isShown) {
+        this.isShown = isShown;
         int count = 0;
         for (String key : rows.keySet()) {
             count += key.startsWith(Source.OF_MODPACK) ? 1 : 0;
@@ -96,6 +99,10 @@ final class Dictionary {
 
     /** What {@code text} says in this language; the same string where nobody knows. */
     String shown(String text) {
+        return isShown ? translated(text) : text;
+    }
+
+    private String translated(String text) {
         if (hashes.length == 0 || text.length() < SHORTEST) {
             return text;
         }
@@ -132,7 +139,7 @@ final class Dictionary {
 
     /** Whether it would say something else. Of what nobody draws at the moment, nothing is remembered. */
     boolean knows(String text) {
-        return hashes.length > 0 && text.length() >= SHORTEST && (Drawn.isHere() ? shown(text) != text : look(text) != null);
+        return hashes.length > 0 && text.length() >= SHORTEST && (Drawn.isHere() ? translated(text) != text : look(text) != null);
     }
 
     /** Null for what is not ours. */
@@ -226,7 +233,7 @@ final class Dictionary {
             int end = text.indexOf('\n', from);
             end = end < 0 ? text.length() : end;
             String line = text.substring(from, end);
-            String shown = shown(line);
+            String shown = translated(line);
             isKnown |= shown != line;
             all.append(shown);
             if (end < text.length()) {
@@ -313,7 +320,7 @@ final class Dictionary {
         while (to > from && Character.isWhitespace(text.charAt(to - 1))) {
             to--;
         }
-        String shown = hashes.length == 0 || to - from < SHORTEST ? null : between(text, from, to);
+        String shown = !isShown || hashes.length == 0 || to - from < SHORTEST ? null : between(text, from, to);
         String all = shown == null ? null : text.toString();
         return all == null || !Phrase.isOne(all) ? null : all.substring(0, from) + shown + all.substring(to);
     }

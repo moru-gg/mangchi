@@ -15,6 +15,9 @@ internal class Chosen(val modpack: String?, val mods: Map<String, String>) {
 
 /** What a player can turn on and off. */
 enum class Switch(internal val id: String, internal val isUsual: Boolean = true) {
+    /** Everything of ours. Without it there are only the texts that mods bring in the player's language. */
+    MORU("moru"),
+
     /** New translations come by themselves. */
     UPDATES("updates"),
 
