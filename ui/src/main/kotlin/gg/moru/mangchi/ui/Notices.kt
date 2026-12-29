@@ -145,10 +145,12 @@ internal abstract class NoticePanel(faces: Typefaces, private val place: Canvas.
     }
 }
 
-/** What there is, and which key leads to it. In the world, for five seconds. */
+/** What there is, and which key leads to it. In the world, for five seconds, ten if it isn't F6. */
 internal class ThereNotice(faces: Typefaces, private val shown: Shown, private val key: String?) :
     NoticePanel(faces, Canvas.Place.WORLD, Color.SAGE) {
     private val words = shown.words
+    private val isMoved = key != null && key != "F6"
+    private val stays = if (isMoved) 10_000f else 5_000f
 
     override fun width(m: Measures) = m.px(164)
 
@@ -178,23 +180,19 @@ internal class ThereNotice(faces: Typefaces, private val shown: Shown, private v
         val text = second + middle(m.meta.line + m.px(2), m.meta.line)
         var until = right
         if (key != null) {
-            until = c.textFromRight(words.settings, right, text, m.meta, Color.MUTED) - m.px(2) - c.keyWidth(key)
+            until = c.textFromRight(if (isMoved) words.keys else words.settings, right, text, m.meta, Color.MUTED) - m.px(2) - c.keyWidth(key)
             c.key(key, until, second + middle(m.meta.line + m.px(2), c.keyHeight))
             until -= m.px(3)
         }
-        val about = words.newsOf(shown.credit?.let(words::author), shown.mods.size)
+        val about = words.newsOf(shown.credit?.let(words::author), if (isMoved) 0 else shown.mods.size)
         c.text(c.painter.fit(about, until - left, m.meta), left, text, m.meta, Color.MUTED)
 
         // As long as it stays.
-        c.painter.fill(x - m.px(3), y + room - m.line, round(width * (1 - time / STAYS).coerceIn(0f, 1f)), m.px(1), Color.SAGE)
-        if (time > STAYS && !isLeaving) {
+        c.painter.fill(x - m.px(3), y + room - m.line, round(width * (1 - time / stays).coerceIn(0f, 1f)), m.px(1), Color.SAGE)
+        if (time > stays && !isLeaving) {
             isLeaving = true
             whenSeen()
         }
-    }
-
-    private companion object {
-        const val STAYS = 5_000f
     }
 }
 
