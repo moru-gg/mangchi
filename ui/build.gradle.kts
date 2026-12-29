@@ -21,6 +21,7 @@ dependencies {
 
     testImplementation(kotlin("test"))
     testImplementation("org.ow2.asm:asm:9.5")
+    testRuntimeOnly("org.ow2.asm:asm-commons:9.5")
 }
 
 /**
@@ -48,10 +49,13 @@ for (version in versions) {
     }
     screens { from(zipTree(own.flatMap { it.archiveFile })) { exclude("META-INF/**") } }
 }
+dependencies { testRuntimeOnly(files(screens)) }
 tasks.test {
-    val old = sourceSets["game1.12.2"].output.classesDirs
-    inputs.files(old)
-    systemProperty("game1.12.2", old.asPath)
+    for (version in versions) {
+        val game = sourceSets["game$version"].output.classesDirs
+        inputs.files(game)
+        systemProperty("game$version", game.asPath)
+    }
 }
 configurations.create(screens.name) { isCanBeResolved = false }
 artifacts.add(screens.name, screens)

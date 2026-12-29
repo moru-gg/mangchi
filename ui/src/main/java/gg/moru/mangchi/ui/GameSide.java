@@ -28,12 +28,12 @@ final class GameSide {
     private static final String OURS = "gg/moru/mangchi/ui/game/";
 
     /** Those that are among the game's classes already. */
-    private static final Set<String> DEFINED = new HashSet<>();
+    private static final Map<String, Class<?>> DEFINED = new HashMap<>();
 
     private GameSide() {}
 
     /**
-     * One class, and before it those of ours that it names: the game would not find them.
+     * One class, and before it those of ours that it names: the game would not find them. One that is there already stays.
      *
      * @param type which of ours
      * @param version which of {@link #versions}
@@ -41,16 +41,18 @@ final class GameSide {
      */
     static Class<?> define(String type, String version, int names, ClassLoader game)
             throws ReflectiveOperationException, IOException {
+        Class<?> known = DEFINED.get(type);
+        if (known != null) {
+            return known;
+        }
         Set<String> others = new HashSet<>();
         byte[] named = named(type, version, names, others);
         for (String other : others) {
-            if (!DEFINED.contains(other)) {
-                define(other, version, names, game);
-            }
+            define(other, version, names, game);
         }
         String screen = screen(version);
         Class<?> defined = define(named, Class.forName(table(version, names).getOrDefault(screen, screen).replace('/', '.'), false, game));
-        DEFINED.add(type);
+        DEFINED.put(type, defined);
         return defined;
     }
 
