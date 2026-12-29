@@ -77,7 +77,7 @@ Other languages work the same way, but only Korean translations have been publis
 | 1.16.5 | Forge | Roguelike Adventures and Dungeons 2 |
 | 1.12.2 | Forge | RLCraft, SkyFactory 4 |
 
-All versions use the same jar. Tests were run on Linux. On Windows and macOS, loading the native library has been verified. Running the game there has not been tested yet.
+All versions use the same jar. Tests were run on Linux and on Windows in GitHub Actions. The game has not been run yet on a Windows PC with a graphics card or on macOS.
 
 ## Installation
 

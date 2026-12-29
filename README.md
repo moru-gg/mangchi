@@ -75,7 +75,7 @@
 | 1.16.5 | Forge | Roguelike Adventures and Dungeons 2 |
 | 1.12.2 | Forge | RLCraft, SkyFactory 4 |
 
-모든 버전에서 같은 jar를 사용합니다. 테스트는 Linux에서 진행했습니다. Windows와 macOS는 네이티브 라이브러리 로드까지 확인했으며, 게임 실행 테스트는 아직 진행하지 않았습니다.
+모든 버전에서 같은 jar를 사용합니다. 테스트는 Linux와 GitHub Actions의 Windows에서 진행했습니다. 그래픽 카드가 있는 Windows PC와 macOS에서는 아직 게임을 실행하지 않았습니다.
 
 ## 설치
 
