@@ -13,6 +13,9 @@ public final class Rewriters {
 
     public static List<ClassRewriter> all(Game game, Supply translations) {
         BookPages.from(translations::getPack);
+        if (game.getVersion().equals("1.16.5")) {
+            Awake.keep();
+        }
         return Arrays.asList(new PageRewriter(), new ScriptRewriter());
     }
 }
