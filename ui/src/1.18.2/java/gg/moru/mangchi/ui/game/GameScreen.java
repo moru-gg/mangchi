@@ -83,6 +83,7 @@ public class GameScreen extends Screen implements Canvas, View {
         } catch (RuntimeException | LinkageError problem) {
             overlay.failed(problem);
         }
+        RenderSystem.clear(256, false); // The depth: texts below us are nearer to the eye than those the game writes for us.
         draw(stack);
     }
 
