@@ -23,8 +23,6 @@ public abstract class GuiScreen extends Gui {
 
     public native void onGuiClosed();
 
-    public native void onResize(Minecraft game, int width, int height);
-
     public native boolean doesGuiPauseGame();
 
     public static native boolean isCtrlKeyDown();

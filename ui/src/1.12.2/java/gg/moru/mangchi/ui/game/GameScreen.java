@@ -79,10 +79,11 @@ public class GameScreen extends GuiScreen implements Canvas, View {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partial) {
         try {
-            if (behind != before) {
+            if (fits()) {
+                behind(() -> ForgeHooksClient.drawScreen(behind, -1, -1, partial));
+            } else if (before != null) {
                 drawDefaultBackground();
             }
-            behind(() -> ForgeHooksClient.drawScreen(behind, -1, -1, partial));
         } catch (RuntimeException | LinkageError problem) {
             overlay.failed(problem);
         }
@@ -253,11 +254,9 @@ public class GameScreen extends GuiScreen implements Canvas, View {
         game.displayGuiScreen(new GuiLanguage(before, game.gameSettings, game.getLanguageManager()));
     }
 
-    /** The one behind has to fit when it comes back, and until then. */
-    @Override
-    public void onResize(Minecraft game, int width, int height) {
-        super.onResize(game, width, height);
-        behind(() -> behind.onResize(game, width, height));
+    /** 배율이나 창 크기가 다른 화면은 제외. 닫으면 게임이 다시 배치함 */
+    private boolean fits() {
+        return behind != null && behind.width == width && behind.height == height;
     }
 
     /** Does something with the screen behind this one, which is the game's for that long. */

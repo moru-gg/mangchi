@@ -24,8 +24,6 @@ public abstract class Screen implements GuiEventListener {
 
     public native void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial);
 
-    public native void resize(int width, int height);
-
     public native void removed();
 
     public native void onClose();

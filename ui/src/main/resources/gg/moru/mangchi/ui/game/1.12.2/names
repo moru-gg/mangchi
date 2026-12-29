@@ -17,14 +17,15 @@ gg/moru/mangchi/ui/game/GameScreen.drawDefaultBackground()V func_146276_q_ drawD
 gg/moru/mangchi/ui/game/GameScreen.drawScreen(IIF)V func_73863_a drawScreen
 gg/moru/mangchi/ui/game/GameScreen.getClipboardString()Ljava/lang/String; func_146277_j getClipboardString
 gg/moru/mangchi/ui/game/GameScreen.handleMouseInput()V func_146274_d handleMouseInput
+gg/moru/mangchi/ui/game/GameScreen.height:I field_146295_m height
 gg/moru/mangchi/ui/game/GameScreen.initGui()V func_73866_w_ initGui
 gg/moru/mangchi/ui/game/GameScreen.isAltKeyDown()Z func_175283_s isAltKeyDown
 gg/moru/mangchi/ui/game/GameScreen.isCtrlKeyDown()Z func_146271_m isCtrlKeyDown
 gg/moru/mangchi/ui/game/GameScreen.isShiftKeyDown()Z func_146272_n isShiftKeyDown
 gg/moru/mangchi/ui/game/GameScreen.keyTyped(CI)V func_73869_a keyTyped
 gg/moru/mangchi/ui/game/GameScreen.onGuiClosed()V func_146281_b onGuiClosed
-gg/moru/mangchi/ui/game/GameScreen.onResize(Lnet/minecraft/client/Minecraft;II)V func_175273_b onResize
 gg/moru/mangchi/ui/game/GameScreen.setClipboardString(Ljava/lang/String;)V func_146275_d setClipboardString
+gg/moru/mangchi/ui/game/GameScreen.width:I field_146294_l width
 net/minecraft/client/Minecraft.currentScreen:Lnet/minecraft/client/gui/GuiScreen; field_71462_r currentScreen
 net/minecraft/client/Minecraft.displayGuiScreen(Lnet/minecraft/client/gui/GuiScreen;)V func_147108_a displayGuiScreen
 net/minecraft/client/Minecraft.displayHeight:I field_71440_d displayHeight
@@ -63,7 +64,6 @@ net/minecraft/client/gui/GuiButton.y:I field_146129_i y
 net/minecraft/client/gui/GuiScreen.buttonList:Ljava/util/List; field_146292_n buttonList
 net/minecraft/client/gui/GuiScreen.drawHoveringText(Ljava/lang/String;II)V func_146279_a drawHoveringText
 net/minecraft/client/gui/GuiScreen.height:I field_146295_m height
-net/minecraft/client/gui/GuiScreen.onResize(Lnet/minecraft/client/Minecraft;II)V func_175273_b onResize
 net/minecraft/client/gui/GuiScreen.width:I field_146294_l width
 net/minecraft/client/gui/ScaledResolution.getScaleFactor()I func_78325_e getScaleFactor
 net/minecraft/client/renderer/BufferBuilder.begin(ILnet/minecraft/client/renderer/vertex/VertexFormat;)V func_181668_a begin

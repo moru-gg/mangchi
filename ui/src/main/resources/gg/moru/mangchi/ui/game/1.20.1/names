@@ -46,6 +46,7 @@ gg/moru/mangchi/ui/game/GameFont.drawInBatch(Lnet/minecraft/util/FormattedCharSe
 gg/moru/mangchi/ui/game/GameFont.drawInBatch8xOutline(Lnet/minecraft/util/FormattedCharSequence;FFIILorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;I)V m_168645_ method_37296
 gg/moru/mangchi/ui/game/GameLine.accept(ILnet/minecraft/network/chat/Style;I)Z m_6411_ accept
 gg/moru/mangchi/ui/game/GameScreen.charTyped(CI)Z m_5534_ method_25400
+gg/moru/mangchi/ui/game/GameScreen.height:I f_96544_ field_22790
 gg/moru/mangchi/ui/game/GameScreen.isPauseScreen()Z m_7043_ method_25421
 gg/moru/mangchi/ui/game/GameScreen.keyPressed(III)Z m_7933_ method_25404
 gg/moru/mangchi/ui/game/GameScreen.mouseClicked(DDI)Z m_6375_ method_25402
@@ -55,7 +56,7 @@ gg/moru/mangchi/ui/game/GameScreen.onClose()V m_7379_ method_25419
 gg/moru/mangchi/ui/game/GameScreen.removed()V m_7861_ method_25432
 gg/moru/mangchi/ui/game/GameScreen.render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V m_88315_ method_25394
 gg/moru/mangchi/ui/game/GameScreen.renderBackground(Lnet/minecraft/client/gui/GuiGraphics;)V m_280273_ method_25420
-gg/moru/mangchi/ui/game/GameScreen.resize(Lnet/minecraft/client/Minecraft;II)V m_6574_ method_25410
+gg/moru/mangchi/ui/game/GameScreen.width:I f_96543_ field_22789
 net/minecraft/client/KeyboardHandler net/minecraft/client/KeyboardHandler net/minecraft/class_309
 net/minecraft/client/KeyboardHandler.getClipboard()Ljava/lang/String; m_90876_ method_1460
 net/minecraft/client/KeyboardHandler.setClipboard(Ljava/lang/String;)V m_90911_ method_1455
@@ -123,7 +124,6 @@ net/minecraft/client/gui/screens/Screen.children()Ljava/util/List; m_6702_ metho
 net/minecraft/client/gui/screens/Screen.height:I f_96544_ field_22790
 net/minecraft/client/gui/screens/Screen.onClose()V m_7379_ method_25419
 net/minecraft/client/gui/screens/Screen.renderWithTooltip(Lnet/minecraft/client/gui/GuiGraphics;IIF)V m_280264_ method_47413
-net/minecraft/client/gui/screens/Screen.resize(Lnet/minecraft/client/Minecraft;II)V m_6574_ method_25410
 net/minecraft/client/gui/screens/Screen.width:I f_96543_ field_22789
 net/minecraft/client/gui/screens/TitleScreen net/minecraft/client/gui/screens/TitleScreen net/minecraft/class_442
 net/minecraft/client/multiplayer/ClientLevel net/minecraft/client/multiplayer/ClientLevel net/minecraft/class_638

@@ -76,10 +76,11 @@ public class GameScreen extends Screen implements Canvas, View {
     @Override
     public void render(PoseStack stack, int mouseX, int mouseY, float partial) {
         try {
-            if (behind != before) {
+            if (fits()) {
+                behind(() -> behind.render(stack, -1, -1, partial));
+            } else if (before != null) {
                 renderBackground(stack);
             }
-            behind(() -> behind.render(stack, -1, -1, partial));
         } catch (RuntimeException | LinkageError problem) {
             overlay.failed(problem);
         }
@@ -248,11 +249,9 @@ public class GameScreen extends Screen implements Canvas, View {
         game.setScreen(new LanguageSelectScreen(before, game.options, game.getLanguageManager()));
     }
 
-    /** The one behind has to fit when it comes back, and until then. */
-    @Override
-    public void resize(Minecraft game, int width, int height) {
-        super.resize(game, width, height);
-        behind(() -> behind.resize(game, width, height));
+    /** 배율이나 창 크기가 다른 화면은 제외. 닫으면 게임이 다시 배치함 */
+    private boolean fits() {
+        return behind != null && behind.width == width && behind.height == height;
     }
 
     /**

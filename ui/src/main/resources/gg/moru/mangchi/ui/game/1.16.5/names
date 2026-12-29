@@ -46,6 +46,7 @@ gg/moru/mangchi/ui/game/GameDoor.render(Lcom/mojang/blaze3d/vertex/PoseStack;IIF
 gg/moru/mangchi/ui/game/GameFont.drawInBatch(Ljava/lang/String;FFIZLcom/mojang/math/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;ZIIZ)I func_238411_a_ method_27522
 gg/moru/mangchi/ui/game/GameFont.drawInBatch(Lnet/minecraft/util/FormattedCharSequence;FFIZLcom/mojang/math/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;ZII)I func_238416_a_ method_22942
 gg/moru/mangchi/ui/game/GameScreen.charTyped(CI)Z func_231042_a_ method_25400
+gg/moru/mangchi/ui/game/GameScreen.height:I field_230709_l_ field_22790
 gg/moru/mangchi/ui/game/GameScreen.isPauseScreen()Z func_231177_au__ method_25421
 gg/moru/mangchi/ui/game/GameScreen.keyPressed(III)Z func_231046_a_ method_25404
 gg/moru/mangchi/ui/game/GameScreen.mouseClicked(DDI)Z func_231044_a_ method_25402
@@ -55,7 +56,7 @@ gg/moru/mangchi/ui/game/GameScreen.onClose()V func_231175_as__ method_25419
 gg/moru/mangchi/ui/game/GameScreen.removed()V func_231164_f_ method_25432
 gg/moru/mangchi/ui/game/GameScreen.render(Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V func_230430_a_ method_25394
 gg/moru/mangchi/ui/game/GameScreen.renderBackground(Lcom/mojang/blaze3d/vertex/PoseStack;)V func_230446_a_ method_25420
-gg/moru/mangchi/ui/game/GameScreen.resize(Lnet/minecraft/client/Minecraft;II)V func_231152_a_ method_25410
+gg/moru/mangchi/ui/game/GameScreen.width:I field_230708_k_ field_22789
 net/minecraft/client/KeyboardHandler net/minecraft/client/KeyboardListener net/minecraft/class_309
 net/minecraft/client/KeyboardHandler.getClipboard()Ljava/lang/String; func_197965_a method_1460
 net/minecraft/client/KeyboardHandler.setClipboard(Ljava/lang/String;)V func_197960_a method_1455
@@ -113,7 +114,6 @@ net/minecraft/client/gui/screens/Screen.children()Ljava/util/List; func_231039_a
 net/minecraft/client/gui/screens/Screen.height:I field_230709_l_ field_22790
 net/minecraft/client/gui/screens/Screen.onClose()V func_231175_as__ method_25419
 net/minecraft/client/gui/screens/Screen.renderTooltip(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/network/chat/Component;II)V func_238652_a_ method_25424
-net/minecraft/client/gui/screens/Screen.resize(Lnet/minecraft/client/Minecraft;II)V func_231152_a_ method_25410
 net/minecraft/client/gui/screens/Screen.width:I field_230708_k_ field_22789
 net/minecraft/client/gui/screens/TitleScreen net/minecraft/client/gui/screen/MainMenuScreen net/minecraft/class_442
 net/minecraft/client/multiplayer/ClientLevel net/minecraft/client/world/ClientWorld net/minecraft/class_638

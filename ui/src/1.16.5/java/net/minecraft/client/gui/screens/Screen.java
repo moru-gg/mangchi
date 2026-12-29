@@ -20,8 +20,6 @@ public abstract class Screen implements ContainerEventHandler {
 
     public native void renderTooltip(PoseStack stack, Component line, int mouseX, int mouseY);
 
-    public native void resize(Minecraft game, int width, int height);
-
     public native void removed();
 
     public native void onClose();

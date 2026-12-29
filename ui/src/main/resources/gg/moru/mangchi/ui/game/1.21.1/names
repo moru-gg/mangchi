@@ -42,6 +42,7 @@ gg/moru/mangchi/ui/game/GameFont.drawInBatch(Ljava/lang/String;FFIZLorg/joml/Mat
 gg/moru/mangchi/ui/game/GameFont.drawInBatch(Lnet/minecraft/util/FormattedCharSequence;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)I drawInBatch method_22942
 gg/moru/mangchi/ui/game/GameFont.drawInBatch8xOutline(Lnet/minecraft/util/FormattedCharSequence;FFIILorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;I)V drawInBatch8xOutline method_37296
 gg/moru/mangchi/ui/game/GameScreen.charTyped(CI)Z charTyped method_25400
+gg/moru/mangchi/ui/game/GameScreen.height:I height field_22790
 gg/moru/mangchi/ui/game/GameScreen.isPauseScreen()Z isPauseScreen method_25421
 gg/moru/mangchi/ui/game/GameScreen.keyPressed(III)Z keyPressed method_25404
 gg/moru/mangchi/ui/game/GameScreen.mouseClicked(DDI)Z mouseClicked method_25402
@@ -51,7 +52,7 @@ gg/moru/mangchi/ui/game/GameScreen.onClose()V onClose method_25419
 gg/moru/mangchi/ui/game/GameScreen.removed()V removed method_25432
 gg/moru/mangchi/ui/game/GameScreen.render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V render method_25394
 gg/moru/mangchi/ui/game/GameScreen.renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V renderBackground method_25420
-gg/moru/mangchi/ui/game/GameScreen.resize(Lnet/minecraft/client/Minecraft;II)V resize method_25410
+gg/moru/mangchi/ui/game/GameScreen.width:I width field_22789
 net/minecraft/client/KeyboardHandler net/minecraft/client/KeyboardHandler net/minecraft/class_309
 net/minecraft/client/KeyboardHandler.getClipboard()Ljava/lang/String; getClipboard method_1460
 net/minecraft/client/KeyboardHandler.setClipboard(Ljava/lang/String;)V setClipboard method_1455
@@ -118,7 +119,6 @@ net/minecraft/client/gui/screens/Screen.children()Ljava/util/List; children meth
 net/minecraft/client/gui/screens/Screen.height:I height field_22790
 net/minecraft/client/gui/screens/Screen.onClose()V onClose method_25419
 net/minecraft/client/gui/screens/Screen.renderWithTooltip(Lnet/minecraft/client/gui/GuiGraphics;IIF)V renderWithTooltip method_47413
-net/minecraft/client/gui/screens/Screen.resize(Lnet/minecraft/client/Minecraft;II)V resize method_25410
 net/minecraft/client/gui/screens/Screen.width:I width field_22789
 net/minecraft/client/gui/screens/TitleScreen net/minecraft/client/gui/screens/TitleScreen net/minecraft/class_442
 net/minecraft/client/gui/screens/options/LanguageSelectScreen net/minecraft/client/gui/screens/options/LanguageSelectScreen net/minecraft/class_426

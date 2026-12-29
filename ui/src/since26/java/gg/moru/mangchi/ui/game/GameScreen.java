@@ -70,7 +70,7 @@ public class GameScreen extends Screen implements Canvas, View {
     /** What is behind has its own, and the game blurs only once in a frame. */
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
-        if (behind != before) {
+        if (before != null && !fits()) {
             super.extractBackground(graphics, mouseX, mouseY, partial);
         }
     }
@@ -78,7 +78,9 @@ public class GameScreen extends Screen implements Canvas, View {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
         try {
-            behind(() -> behind.extractRenderStateWithTooltipAndSubtitles(graphics, -1, -1, partial));
+            if (fits()) {
+                behind(() -> behind.extractRenderStateWithTooltipAndSubtitles(graphics, -1, -1, partial));
+            }
         } catch (RuntimeException | LinkageError problem) {
             overlay.failed(problem);
         }
@@ -212,11 +214,9 @@ public class GameScreen extends Screen implements Canvas, View {
         GameNow.show(game, new LanguageSelectScreen(before, game.options, game.getLanguageManager()));
     }
 
-    /** The one behind has to fit when it comes back, and until then. */
-    @Override
-    public void resize(int width, int height) {
-        super.resize(width, height);
-        behind(() -> behind.resize(width, height));
+    /** 배율이나 창 크기가 다른 화면은 제외. 닫으면 게임이 다시 배치함 */
+    private boolean fits() {
+        return behind != null && behind.width == width && behind.height == height;
     }
 
     /**
