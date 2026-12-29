@@ -77,13 +77,16 @@ Other languages work the same way, but only Korean translations have been publis
 | 1.16.5 | Forge | Roguelike Adventures and Dungeons 2 |
 | 1.12.2 | Forge | RLCraft, SkyFactory 4 |
 
-All versions use the same jar. Tests were run on Linux and on Windows in GitHub Actions. The game has not been run yet on a Windows PC with a graphics card or on macOS.
+All versions use the same jar. Tests were run on Linux and Windows. The game has not been run yet on macOS.
 
 ## Installation
 
-1. Download `mangchi-0.1.0.jar` from [Releases](https://github.com/moru-gg/mangchi/releases/latest).
-2. Put it in the `mods` folder of the game.
-3. Start the game. Translations are applied automatically.
+1. Download `mangchi-0.1.1.jar` from [Releases](https://github.com/moru-gg/mangchi/releases/latest).
+2. Delete the jar of an earlier version from the `mods` folder of the game.
+3. Put the new file in the `mods` folder.
+4. Start the game. Translations are applied automatically.
+
+If the jars of two versions are in the folder, the earlier version runs or the game does not start.
 
 Mods without a published translation can be translated with the [moru app](https://github.com/moru-gg/moru-app). From moru app 3.0, the result appears in the game immediately.
 
@@ -95,6 +98,8 @@ Mods without a published translation can be translated with the [moru app](https
 | `F8` | Editing mode. "Translator tools" must be turned on in the settings. |
 
 Keys used by other mods are avoided (`F6` to `F10`). The "Translations" button on the title screen and in the pause menu opens the same screen.
+
+If "moru translations" is turned off in the settings, only the translations included in the mods are shown.
 
 ## For Modpack Authors
 

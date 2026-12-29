@@ -29,6 +29,7 @@ Mangchi may be included in any modpack. `mangchi/settings.json` contains only th
 
 | Value | Feature |
 |---|---|
+| `moru` | All translations from moru.gg. Only the translations included in mods and the modpack are shown |
 | `button` | Button on the title screen and in the pause menu |
 | `updates` | Download of new translations |
 | `code` | Translation of hardcoded text |

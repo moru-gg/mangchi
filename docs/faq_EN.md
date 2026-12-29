@@ -40,6 +40,12 @@ Fonts installed after the list was opened appear after a restart. Symbol fonts a
 
 The resource pack takes priority. Mangchi translates the text that the resource pack does not contain. Korean translations included in a mod are also kept.
 
+## Showing only the Korean that mods include
+
+Turn off "moru translations" in the Mangchi settings. Only the Korean included in mods, modpacks and resource packs is shown, and the game language does not change. Edits are hidden as well and return when it is turned on again.
+
+The books of Tinkers' Construct and Oracle Index change after a restart or `F3`+`T`. Chat messages that are already shown and names saved by map mods do not change.
+
 ## Does it run on unsupported versions?
 
 Not sufficiently tested. Text may stay in English or be missing.
@@ -63,6 +69,13 @@ Buttons and titles of a screen that was open before the key was pressed do not c
 ## 1.16.5: Mangchi is not in the mod list
 
 If the title screen has a "Translations" button, Mangchi is running.
+
+## The earlier version still runs after an update
+
+The jar of the earlier version is still in `mods`. Delete it and restart the game. The version in use is shown at the bottom of the first Mangchi screen.
+
+- 1.12.2: the game does not start while both files are there.
+- 1.21.1 NeoForge: a warning says that the new file is for Fabric.
 
 ## The game crashes
 

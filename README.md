@@ -75,13 +75,16 @@
 | 1.16.5 | Forge | Roguelike Adventures and Dungeons 2 |
 | 1.12.2 | Forge | RLCraft, SkyFactory 4 |
 
-모든 버전에서 같은 jar를 사용합니다. 테스트는 Linux와 GitHub Actions의 Windows에서 진행했습니다. 그래픽 카드가 있는 Windows PC와 macOS에서는 아직 게임을 실행하지 않았습니다.
+모든 버전에서 같은 jar를 사용합니다. 테스트는 Linux와 Windows에서 진행했습니다. macOS에서는 아직 게임을 실행하지 않았습니다.
 
 ## 설치
 
-1. [Releases](https://github.com/moru-gg/mangchi/releases/latest)에서 `mangchi-0.1.0.jar`를 받습니다.
-2. 게임 폴더의 `mods`에 넣습니다.
-3. 게임을 실행합니다. 번역은 자동으로 적용됩니다.
+1. [Releases](https://github.com/moru-gg/mangchi/releases/latest)에서 `mangchi-0.1.1.jar`를 받습니다.
+2. 게임 폴더의 `mods`에 이전 버전의 jar가 있으면 삭제합니다.
+3. 받은 파일을 `mods`에 넣습니다.
+4. 게임을 실행합니다. 번역은 자동으로 적용됩니다.
+
+두 버전의 jar가 함께 있으면 이전 버전이 실행되거나 게임이 시작되지 않습니다.
 
 등록된 번역이 없는 모드는 [모루 앱](https://github.com/moru-gg/moru-app)으로 번역할 수 있습니다. 모루 앱 3.0부터 번역 결과가 게임에 바로 적용됩니다.
 
@@ -93,6 +96,8 @@
 | `F8` | 번역 수정 모드. 설정에서 "번역가 기능"을 켜야 합니다. |
 
 다른 모드가 사용하는 키는 피해서 지정됩니다(`F6` ~ `F10`). 메인 화면과 일시정지 메뉴의 "번역 설정" 버튼으로도 열 수 있습니다.
+
+설정에서 "모루 번역"을 끄면 모드에 포함된 한국어만 표시합니다.
 
 ## 모드팩 제작자
 
